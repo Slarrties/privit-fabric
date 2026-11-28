@@ -9,11 +9,14 @@ import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -26,16 +29,27 @@ public abstract class EggCollisionMixin {
     private void cancelEggInProtectedRegion(HitResult hitResult, CallbackInfo ci) {
         ThrownEgg egg = (ThrownEgg) (Object) this;
         if (egg.level().isClientSide()) return;
+        if (!(egg.getOwner() instanceof ServerPlayer thrower)) return;
 
-        Entity owner = egg.getOwner();
-        if (!(owner instanceof ServerPlayer serverPlayer)) return;
-
-        BlockPos impactPos = BlockPos.containing(hitResult.getLocation());
-        boolean allowed = RegionPermissionChecker.isAllowed(serverPlayer.getUUID(), Rule.THROW_EGGS, impactPos, serverPlayer.level());
-        if (!allowed) {
-            PlayerNotification.trySend(serverPlayer, NotificationType.DENY_THROW_EGG, Color.RED);
+        BlockPos impactPos = resolveImpactPos(egg, hitResult);
+        if (!RegionPermissionChecker.isAllowed(thrower.getUUID(), Rule.THROW_EGGS, impactPos, thrower.level())) {
+            PlayerNotification.trySend(thrower, NotificationType.DENY_THROW_EGG, Color.RED);
             egg.discard();
             ci.cancel();
         }
+    }
+
+    @Unique
+    private static BlockPos resolveImpactPos(ThrownEgg egg, HitResult hitResult) {
+        if (hitResult instanceof EntityHitResult entityHit) {
+            Entity target = entityHit.getEntity();
+            return target.blockPosition();
+        }
+
+        if (hitResult instanceof BlockHitResult blockHit) {
+            return blockHit.getBlockPos();
+        }
+
+        return egg.blockPosition();
     }
 }

@@ -3,8 +3,8 @@ package dev.slarrties.privit.server.region.protection.mixin.interact_with_boats;
 import dev.slarrties.privit.common.region.Color;
 import dev.slarrties.privit.common.region.rule.Rule;
 import dev.slarrties.privit.common.notification.NotificationType;
-import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.world.WorldRegistry;
+import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 import dev.slarrties.privit.server.tracking.protection.BoatOriginTracker;
@@ -13,9 +13,12 @@ import dev.slarrties.privit.server.tracking.protection.InfluencedEntityTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.entity.vehicle.boat.AbstractChestBoat;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -36,7 +39,9 @@ public abstract class InteractBoatMixin {
         if (boat.level().isClientSide()) return;
 
         if (pusher.level() instanceof ServerLevel serverLevel) {
-            BoatOriginTracker boatOriginTracker = WorldRegistry.get(serverLevel).getTrackerManager().getBoatOriginTracker();
+            BoatOriginTracker boatOriginTracker = WorldRegistry.get(serverLevel)
+                    .getTrackerManager()
+                    .getBoatOriginTracker();
             boolean boatHasPassengers = !boat.getPassengers().isEmpty();
 
             if (pusher instanceof ServerPlayer serverPlayer) {
@@ -68,7 +73,6 @@ public abstract class InteractBoatMixin {
         }
     }
 
-    // TODO: updateVelocity in Entity class
     @Inject(method = "tick", at = @At("HEAD"))
     private void checkBoatMovement(CallbackInfo ci) {
         AbstractBoat boat = (AbstractBoat) (Object) this;
@@ -88,7 +92,9 @@ public abstract class InteractBoatMixin {
     private void propogateResponsibleToEntity(UUID responsible) {
         AbstractBoat boat = (AbstractBoat) (Object) this;
         if (boat.level() instanceof ServerLevel serverLevel) {
-            InfluencedEntityTracker entityTracker = WorldRegistry.get(serverLevel).getTrackerManager().getInfluencedEntityTracker();
+            InfluencedEntityTracker entityTracker = WorldRegistry.get(serverLevel)
+                    .getTrackerManager()
+                    .getInfluencedEntityTracker();
 
             for (Entity entity : boat.getPassengers()) {
                 if (!(entity instanceof ServerPlayer)) {
@@ -101,9 +107,13 @@ public abstract class InteractBoatMixin {
     @Unique
     private void checkAndRemoveIfNotAllowed() {
         AbstractBoat boat = (AbstractBoat) (Object) this;
+
         if (boat.level() instanceof ServerLevel serverLevel) {
-            BoatOriginTracker boatOriginTracker = WorldRegistry.get(serverLevel).getTrackerManager().getBoatOriginTracker();
+            BoatOriginTracker boatOriginTracker = WorldRegistry.get(serverLevel)
+                    .getTrackerManager()
+                    .getBoatOriginTracker();
             UUID responsible = boatOriginTracker.getResponsible(boat);
+
             if (responsible == null) return;
             if (!RegionPermissionChecker.isAllowed(responsible, Rule.INTERACT_WITH_BOATS, boat.blockPosition(), serverLevel)) {
                 destroyIllegalBoat(boat, responsible, serverLevel);
@@ -114,11 +124,29 @@ public abstract class InteractBoatMixin {
     @Unique
     private void destroyIllegalBoat(AbstractBoat boat, UUID player, ServerLevel serverLevel) {
         boat.ejectPassengers();
-//        ItemStack boatItem = boat.getPickResult();
-//        boat.spawnAtLocation(boatItem);
+        ItemStack drop = boat.getPickResult();
+
+        if (drop != null && !drop.isEmpty()) {
+            if (boat instanceof AbstractChestBoat chestBoat) {
+                for (int i = 0; i < chestBoat.getContainerSize(); i++) {
+                    ItemStack stackInSlot = chestBoat.getItem(i);
+
+                    if (!stackInSlot.isEmpty()) {
+                        ItemEntity contentDrop = new ItemEntity(serverLevel, boat.getX(), boat.getY() + 0.5, boat.getZ(), stackInSlot.copy());
+                        serverLevel.addFreshEntity(contentDrop);
+                    }
+                }
+                chestBoat.clearContent();
+            }
+            ItemEntity boatDrop = new ItemEntity(serverLevel, boat.getX(), boat.getY() + 0.5, boat.getZ(), drop.copy());
+            serverLevel.addFreshEntity(boatDrop);
+        }
+
         boat.discard();
         ServerPlayer serverPlayer = serverLevel.getServer().getPlayerList().getPlayer(player);
         PlayerNotification.trySend(serverPlayer, NotificationType.DENY_INTERACT_BOAT, Color.RED);
-        WorldRegistry.get(serverLevel).getTrackerManager().getBoatOriginTracker().remove(boat);
+        WorldRegistry.get(serverLevel).getTrackerManager()
+                .getBoatOriginTracker()
+                .remove(boat);
     }
 }

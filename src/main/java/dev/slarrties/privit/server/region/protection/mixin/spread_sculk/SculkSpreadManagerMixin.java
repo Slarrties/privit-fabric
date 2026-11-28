@@ -1,5 +1,7 @@
 package dev.slarrties.privit.server.region.protection.mixin.spread_sculk;
 
+import dev.slarrties.privit.common.region.rule.Rule;
+import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.tracking.context.SculkCursorDuck;
 import dev.slarrties.privit.server.tracking.context.SculkBloomContext;
 
@@ -14,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import java.util.List;
 import java.util.UUID;
 
+@AssociatedRule(Rule.SPREAD_SCULK)
 @Mixin(SculkSpreader.class)
 public abstract class SculkSpreadManagerMixin {
 

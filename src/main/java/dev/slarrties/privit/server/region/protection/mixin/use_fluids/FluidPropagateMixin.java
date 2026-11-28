@@ -55,10 +55,9 @@ public abstract class FluidPropagateMixin {
     }
 
     @Inject(method = "getNewLiquid", at = @At("RETURN"))
-    private void onFlowUpdated(ServerLevel level, BlockPos pos, BlockState state, CallbackInfoReturnable<FluidState> cir) {
+    private void onFlowUpdated(ServerLevel level, BlockPos pos, BlockState state,
+                               CallbackInfoReturnable<FluidState> cir) {
         FluidState newState = cir.getReturnValue();
-        FluidState oldFluid = state.getFluidState();
-
         FluidOriginTracker fluidOriginTracker = WorldRegistry.get(level)
                 .getTrackerManager()
                 .getFluidOriginTracker();
@@ -71,25 +70,13 @@ public abstract class FluidPropagateMixin {
         UUID ownerUuid = fluidOriginTracker.getResponsible(pos);
         if (ownerUuid == null) ownerUuid = findOwnerFromNeighbors(pos, level);
         if (ownerUuid == null) return;
+
         if (!RegionPermissionChecker.isAllowed(ownerUuid, Rule.USE_FLUIDS, pos, level)) {
             fluidOriginTracker.remove(pos);
             return;
         }
 
-        if (!oldFluid.isEmpty() && !newState.isEmpty()) {
-            int oldLevel = oldFluid.getAmount();
-            int newLevel = newState.getAmount();
-
-            if (newLevel != oldLevel) {
-                if (newLevel == 0) {
-                    fluidOriginTracker.remove(pos);
-                } else {
-                    propagateToNeighbors(level, pos, newState);
-                }
-            }
-        } else if (oldFluid.isEmpty() && !newState.isEmpty()) {
-            handleFirstFluidAppearance(level, pos);
-        }
+        propagateToNeighbors(level, pos, newState);
     }
 
     @Unique

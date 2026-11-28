@@ -1,10 +1,9 @@
 package dev.slarrties.privit.server.region.util;
 
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 
 public final class InventorySyncSystem {
 
@@ -13,14 +12,10 @@ public final class InventorySyncSystem {
     public static void syncHandSlot(ServerPlayer player, InteractionHand hand) {
         if (player == null) return;
 
-        ItemStack stackInHand = player.getItemInHand(hand);
+        ItemStack stackInHand = player.getItemInHand(hand).copy();
         int slotId = handSlotId(player, hand);
-        player.connection.send(new ClientboundContainerSetSlotPacket(
-                player.containerMenu.containerId,
-                0,
-                slotId,
-                stackInHand.copy()
-        ));
+        int stateId = player.containerMenu.incrementStateId();
+        player.connection.send(new ClientboundContainerSetSlotPacket(player.containerMenu.containerId, stateId, slotId, stackInHand));
     }
 
     public static void syncHandSlotStrong(ServerPlayer player, InteractionHand hand) {
@@ -28,32 +23,27 @@ public final class InventorySyncSystem {
 
         ItemStack stackInHand = player.getItemInHand(hand).copy();
         int slotId = handSlotId(player, hand);
+        int stateId = player.containerMenu.incrementStateId();
+
         player.connection.send(new ClientboundContainerSetSlotPacket(
                 player.containerMenu.containerId,
-                0,
+                stateId,
                 slotId,
                 stackInHand
         ));
-        player.containerMenu.broadcastChanges();
-        player.connection.send(new ClientboundContainerSetContentPacket(
-                player.containerMenu.containerId,
-                0,
-                player.containerMenu.getItems(),
-                player.containerMenu.getCarried()
-        ));
-        player.getInventory().setChanged();
     }
 
     public static void syncFullInventory(ServerPlayer player) {
         if (player == null) return;
 
+        player.containerMenu.incrementStateId();
         player.containerMenu.broadcastChanges();
         player.getInventory().setChanged();
     }
 
     private static int handSlotId(ServerPlayer player, InteractionHand hand) {
-        return (hand == InteractionHand.MAIN_HAND)
-                ? player.getInventory().getSelectedSlot() + 36 // TODO: it may work incorrect
-                : 45;
+        if (hand == InteractionHand.OFF_HAND) return 45;
+        int selected = player.getInventory().getSelectedSlot();
+        return (selected >= 0 ? selected : 0) + 36;
     }
 }

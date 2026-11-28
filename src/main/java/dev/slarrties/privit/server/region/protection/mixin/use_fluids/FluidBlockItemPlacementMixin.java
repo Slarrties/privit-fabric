@@ -47,7 +47,7 @@ public abstract class FluidBlockItemPlacementMixin {
 
     @Unique
     private static boolean isFluidPermeable(BlockState state, ServerLevel level, BlockPos pos) {
-        if (state.getBlock() instanceof LiquidBlock) { // Waterlogged
+        if (state.getBlock() instanceof LiquidBlock) {
             return true;
         }
 

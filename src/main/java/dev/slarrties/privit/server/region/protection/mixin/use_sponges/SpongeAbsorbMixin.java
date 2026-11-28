@@ -8,7 +8,7 @@ import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 import dev.slarrties.privit.server.tracking.protection.FluidOriginTracker;
-import dev.slarrties.privit.server.tracking.context.SpongePlacementContext;
+import dev.slarrties.privit.server.tracking.protection.SpongeOriginTracker;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.TraversalNodeStatus;
@@ -18,42 +18,19 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SpongeBlock;
 
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
+import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Consumer;
 import java.util.function.BiConsumer;
 
-@AssociatedRule({Rule.USE_SPONGES, Rule.USE_FLUIDS})
+@AssociatedRule({ Rule.USE_SPONGES, Rule.USE_FLUIDS })
 @Mixin(SpongeBlock.class)
 public abstract class SpongeAbsorbMixin {
-
-    @Unique private static final ThreadLocal<ServerPlayer> CURRENT_PLAYER = new ThreadLocal<>();
-    @Unique private static final ThreadLocal<Boolean> HAS_NOTIFIED = ThreadLocal.withInitial(() -> false);
-
-    @Inject(method = "tryAbsorbWater", at = @At("HEAD"))
-    private void onTryAbsorbHead(Level level, BlockPos pos, CallbackInfo ci) {
-        SpongePlacementContext context = SpongePlacementContext.getCurrent();
-        if (context != null && context.getPlayer() != null && context.getPos().equals(pos)) {
-            CURRENT_PLAYER.set(context.getPlayer());
-        }
-        HAS_NOTIFIED.set(false);
-    }
-
-    @Inject(method = "tryAbsorbWater", at = @At("RETURN"))
-    private void onTryAbsorbReturn(Level level, BlockPos pos, CallbackInfo ci) {
-        if (HAS_NOTIFIED.get() && CURRENT_PLAYER.get() != null) {
-            PlayerNotification.trySend(CURRENT_PLAYER.get(), NotificationType.DENY_USE_SPONGE, Color.RED);
-        }
-        CURRENT_PLAYER.remove();
-        HAS_NOTIFIED.remove();
-    }
 
     @WrapOperation(
             method = "removeWaterBreadthFirstSearch",
@@ -66,42 +43,46 @@ public abstract class SpongeAbsorbMixin {
             BlockPos startPos, int maxDepth, int maxCount,
             BiConsumer<BlockPos, Consumer<BlockPos>> neighborConsumer,
             Function<BlockPos, TraversalNodeStatus> originalStatusFunction,
-            Operation<Integer> original
+            Operation<Integer> original,
+            @Local(argsOnly = true) Level level
     ) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return original.call(startPos, maxDepth, maxCount, neighborConsumer, originalStatusFunction);
+        }
+
+        SpongeOriginTracker tracker = WorldRegistry.get(serverLevel)
+                .getTrackerManager()
+                .getSpongeOriginTracker();
+        UUID responsible = tracker.getResponsible(startPos);
+        if (responsible == null) {
+            return original.call(startPos, maxDepth, maxCount, neighborConsumer, originalStatusFunction);
+        }
+
+        boolean[] notified = { false };
         Function<BlockPos, TraversalNodeStatus> wrappedStatusFunction = (pos) -> {
-            if (isProtected(pos)) {
-                HAS_NOTIFIED.set(true);
+            if (!RegionPermissionChecker.isAllowed(responsible, Rule.USE_SPONGES, pos, serverLevel)) {
+                notified[0] = true;
                 return TraversalNodeStatus.SKIP;
             }
 
             TraversalNodeStatus status = originalStatusFunction.apply(pos);
-
             if (status == TraversalNodeStatus.ACCEPT) {
-                removeFluidTracker(pos);
+                FluidOriginTracker fluidTracker = WorldRegistry.get(serverLevel)
+                        .getTrackerManager()
+                        .getFluidOriginTracker();
+                fluidTracker.remove(pos);
             }
 
             return status;
         };
 
-        return original.call(startPos, maxDepth, maxCount, neighborConsumer, wrappedStatusFunction);
-    }
+        int result = original.call(startPos, maxDepth, maxCount, neighborConsumer, wrappedStatusFunction);
 
-    @Unique
-    private static boolean isProtected(BlockPos pos) {
-        ServerPlayer player = CURRENT_PLAYER.get();
-        if (player == null) return false;
-        if (!(player.level() instanceof ServerLevel serverLevel)) return false;
-
-        return !RegionPermissionChecker.isAllowed(player.getUUID(), Rule.USE_SPONGES, pos, serverLevel);
-    }
-
-    @Unique
-    private static void removeFluidTracker(BlockPos pos) {
-        if (CURRENT_PLAYER.get() != null && CURRENT_PLAYER.get().level() instanceof ServerLevel serverLevel) {
-            FluidOriginTracker tracker = WorldRegistry.get(serverLevel)
-                    .getTrackerManager()
-                    .getFluidOriginTracker();
-            tracker.remove(pos);
+        if (notified[0]) {
+            ServerPlayer player = serverLevel.getServer().getPlayerList().getPlayer(responsible);
+            PlayerNotification.trySend(player, NotificationType.DENY_USE_SPONGE, Color.RED);
         }
+
+        return result;
     }
 }

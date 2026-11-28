@@ -42,6 +42,7 @@ public final class TrackerManager {
     private final CampfireOriginTracker campfireOriginTracker;
     private final BlockFallOriginTracker blockFallOriginTracker;
     private final RaidOriginTracker raidOriginTracker;
+    private final SpongeOriginTracker spongeOriginTracker;
 
     public TrackerManager(ServerLevel level) {
         this.level = level;
@@ -63,6 +64,7 @@ public final class TrackerManager {
         this.campfireOriginTracker = new CampfireOriginTracker(level);
         this.blockFallOriginTracker = new BlockFallOriginTracker(level);
         this.raidOriginTracker = new RaidOriginTracker(level);
+        this.spongeOriginTracker = new SpongeOriginTracker(level);
 
         registerAll();
 
@@ -93,6 +95,7 @@ public final class TrackerManager {
         allTrackers.add(campfireOriginTracker);
         allTrackers.add(blockFallOriginTracker);
         allTrackers.add(raidOriginTracker);
+        allTrackers.add(spongeOriginTracker);
     }
 
     public void onServerTick() {
@@ -160,6 +163,7 @@ public final class TrackerManager {
     public CampfireOriginTracker getCampfireOriginTracker() { return campfireOriginTracker; }
     public BlockFallOriginTracker getBlockFallOriginTracker() { return blockFallOriginTracker; }
     public RaidOriginTracker getRaidOriginTracker() { return raidOriginTracker; }
+    public SpongeOriginTracker getSpongeOriginTracker() { return spongeOriginTracker; }
 
     public CompoundTag saveToNbt() {
         CompoundTag root = new CompoundTag();

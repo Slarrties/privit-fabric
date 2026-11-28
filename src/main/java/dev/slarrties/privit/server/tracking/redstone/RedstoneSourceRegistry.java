@@ -17,7 +17,7 @@ public final class RedstoneSourceRegistry {
     static { registerDefaultSources(); } // TODO: move to PrivitServer?
 
     private static void registerDefaultSources() {
-//        register((state, level, pos) -> state.getBlock() instanceof RedstoneBlock); // TODO
+        register((state, level, pos) -> state.is(Blocks.REDSTONE_BLOCK));
         register((state, level, pos) -> state.getBlock() instanceof RedstoneTorchBlock);
         register((state, level, pos) -> state.getBlock() instanceof DaylightDetectorBlock);
         register((state, level, pos) -> state.getBlock() instanceof TargetBlock);
@@ -36,7 +36,7 @@ public final class RedstoneSourceRegistry {
         register((state, level, pos) -> state.getBlock() instanceof RedStoneOreBlock);
         register((state, level, pos) -> state.getBlock() instanceof ComposterBlock);
         register((state, level, pos) -> state.getBlock() instanceof DecoratedPotBlock);
-//        register((state, level, pos) -> state.getBlock() instanceof ChiseledBookshelfBlock); // TODO
+        register((state, level, pos) -> state.getBlock() instanceof ChiseledBookShelfBlock);
         register((state, level, pos) -> state.getBlock() instanceof AbstractCauldronBlock);
         register((state, level, pos) -> state.getBlock() instanceof ChestBlock);
         register((state, level, pos) -> state.getBlock() instanceof TrappedChestBlock);

@@ -24,14 +24,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ScaffoldingPlaceMixin {
 
     @Inject(method = "updatePlacementContext", at = @At("RETURN"), cancellable = true)
-    private void preventUnauthorizedScaffoldingPlace(BlockPlaceContext context, CallbackInfoReturnable<Boolean> cir) {
-        if (!cir.getReturnValue()) return;
+    private void preventUnauthorizedScaffoldingPlace(BlockPlaceContext context,
+                                                     CallbackInfoReturnable<BlockPlaceContext> cir) {
+        BlockPlaceContext resolved = cir.getReturnValue();
+        if (resolved == null) return;
         if (!(context.getPlayer() instanceof ServerPlayer player)) return;
 
-        BlockPos placePos = context.getClickedPos();
+        BlockPos placePos = resolved.getClickedPos();
         if (!RegionPermissionChecker.isAllowed(player.getUUID(), Rule.BUILD, placePos, player.level())) {
             PlayerNotification.trySend(player, NotificationType.DENY_PLACE_BLOCK, Color.RED);
-            cir.setReturnValue(false);
+            cir.setReturnValue(null);
             return;
         }
 

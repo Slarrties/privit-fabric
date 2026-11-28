@@ -27,7 +27,8 @@ import java.util.UUID;
 public abstract class SculkCatalystBloomMixin {
 
     @Inject(method = "handleGameEvent", at = @At("HEAD"))
-    private void beforeHandle(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context, Vec3 sourcePosition, CallbackInfoReturnable<Boolean> cir) {
+    private void beforeHandle(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context,
+                              Vec3 sourcePosition, CallbackInfoReturnable<Boolean> cir) {
         Entity entity = context.sourceEntity();
         if (!(entity instanceof LivingEntity livingEntity)) return;
 
@@ -38,7 +39,8 @@ public abstract class SculkCatalystBloomMixin {
     }
 
     @Inject(method = "handleGameEvent", at = @At("RETURN"))
-    private void afterHandle(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context, Vec3 sourcePosition, CallbackInfoReturnable<Boolean> cir) {
+    private void afterHandle(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context,
+                             Vec3 sourcePosition, CallbackInfoReturnable<Boolean> cir) {
         if (SculkBloomContext.getCurrent() != null) {
             SculkBloomContext.pop();
         }
@@ -47,8 +49,7 @@ public abstract class SculkCatalystBloomMixin {
     @Unique
     private UUID resolveResponsible(LivingEntity entity, ServerLevel level) {
         if (entity instanceof ServerPlayer player) return player.getUUID();
-        return WorldRegistry.get(level)
-                .getTrackerManager()
+        return WorldRegistry.get(level).getTrackerManager()
                 .getInfluencedEntityTracker()
                 .getResponsible(entity);
     }

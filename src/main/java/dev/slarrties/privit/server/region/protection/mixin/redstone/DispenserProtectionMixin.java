@@ -3,11 +3,12 @@ package dev.slarrties.privit.server.region.protection.mixin.redstone;
 import dev.slarrties.privit.common.region.Color;
 import dev.slarrties.privit.common.region.rule.Rule;
 import dev.slarrties.privit.common.notification.NotificationType;
-import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.world.WorldRegistry;
+import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 import dev.slarrties.privit.server.tracking.context.BoneMealUseContext;
+import dev.slarrties.privit.server.tracking.context.DispenserDispenseContext;
 import dev.slarrties.privit.server.tracking.protection.FireOriginTracker;
 import dev.slarrties.privit.server.tracking.protection.FluidOriginTracker;
 import dev.slarrties.privit.server.tracking.redstone.DispenserEntityAssigner;
@@ -19,24 +20,35 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.*;
-import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.block.*;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.camel.Camel;
+import net.minecraft.world.entity.animal.equine.AbstractHorse;
+import net.minecraft.world.entity.animal.equine.Donkey;
+import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.entity.animal.equine.Mule;
 import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.sheep.Sheep;
-import net.minecraft.world.entity.animal.camel.Camel;
-import net.minecraft.world.entity.animal.armadillo.Armadillo;
-import net.minecraft.world.entity.animal.equine.Mule;
-import net.minecraft.world.entity.animal.equine.Llama;
-import net.minecraft.world.entity.animal.equine.Donkey;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.monster.Strider;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Strider;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.BoatItem;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.PotionItem;
+import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.MinecartItem;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CarpetBlock;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.AbstractSkullBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -64,9 +76,6 @@ import java.util.UUID;
 @Mixin(DispenserBlock.class)
 public abstract class DispenserProtectionMixin {
 
-    @Unique
-    private static final ThreadLocal<ItemStack> DISPENSED_STACK = new ThreadLocal<>(); // TODO
-
     @Inject(
             method = "dispenseFrom(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V",
             at = @At("HEAD"),
@@ -79,8 +88,7 @@ public abstract class DispenserProtectionMixin {
         if (slot < 0) return;
 
         ItemStack stack = dispenser.getItem(slot);
-        DISPENSED_STACK.set(stack);
-
+        DispenserDispenseContext.push(stack.copyWithCount(1), pos);
         Direction facing = state.getValue(DispenserBlock.FACING);
         BlockPos targetPos = pos.relative(facing);
 
@@ -130,9 +138,11 @@ public abstract class DispenserProtectionMixin {
             at = @At("TAIL")
     )
     private void onDispenseTail(ServerLevel level, BlockState state, BlockPos pos, CallbackInfo ci) {
-        ItemStack stack = DISPENSED_STACK.get();
-        DISPENSED_STACK.remove();
-        if (stack == null || stack.isEmpty()) return;
+        DispenserDispenseContext ctx = DispenserDispenseContext.getCurrent();
+        if (ctx == null) return;
+
+        ItemStack stack = ctx.getSnapshot();
+        if (stack == null) return;
 
         Direction facing = state.getValue(DispenserBlock.FACING);
         BlockPos targetPos = pos.relative(facing);
@@ -141,7 +151,9 @@ public abstract class DispenserProtectionMixin {
         if (responsible == null) return;
         if (stack.is(Items.FLINT_AND_STEEL)) {
             BlockState targetState = level.getBlockState(targetPos);
-            if (targetState.is(Blocks.FIRE) || targetState.is(BlockTags.FIRE) || targetState.is(Blocks.SOUL_FIRE)) {
+            if (targetState.is(Blocks.FIRE)
+                    || targetState.is(BlockTags.FIRE)
+                    || targetState.is(Blocks.SOUL_FIRE)) {
                 FireOriginTracker fireTracker = WorldRegistry.get(level)
                         .getTrackerManager()
                         .getFireOriginTracker();
@@ -151,9 +163,7 @@ public abstract class DispenserProtectionMixin {
 
         if (stack.getItem() instanceof BucketItem) {
             FluidState fluidState = level.getFluidState(targetPos);
-            BlockState blockState = level.getBlockState(targetPos);
-            boolean hasFluid = !fluidState.isEmpty() || (blockState.getBlock() instanceof BucketPickup && blockState.getFluidState().isSource());
-            if (hasFluid) {
+            if (!fluidState.isEmpty()) {
                 FluidOriginTracker fluidOriginTracker = WorldRegistry.get(level)
                         .getTrackerManager()
                         .getFluidOriginTracker();
@@ -168,15 +178,17 @@ public abstract class DispenserProtectionMixin {
             method = "dispenseFrom(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V",
             at = @At("RETURN")
     )
-    private void popBoneMealContext(ServerLevel level, BlockState state, BlockPos pos, CallbackInfo ci) {
+    private void cleanupContexts(ServerLevel level, BlockState state, BlockPos pos, CallbackInfo ci) {
+        DispenserDispenseContext.pop();
         BoneMealUseContext.pop();
     }
 
     @Unique
     private void sendDenyAndCancel(ServerLevel level, BlockPos pos, UUID responsible, NotificationType type, CallbackInfo ci) {
         level.levelEvent(1001, pos, 0);
-        ServerPlayer serverPlayer = level.getServer().getPlayerList().getPlayer(responsible);
-        PlayerNotification.trySend(serverPlayer, type, Color.RED);
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(responsible);
+        PlayerNotification.trySend(player, type, Color.RED);
+        DispenserDispenseContext.pop();
         ci.cancel();
     }
 
@@ -189,6 +201,7 @@ public abstract class DispenserProtectionMixin {
                 return true;
             }
         }
+
         return false;
     }
 
@@ -196,35 +209,36 @@ public abstract class DispenserProtectionMixin {
     private boolean matchesAnimalOrStandInteraction(Entity entity, ItemStack stack) {
         if (entity instanceof Sheep && stack.is(Items.SHEARS)) return true;
         if (entity instanceof Armadillo && stack.is(Items.BRUSH)) return true;
-        if (entity instanceof AbstractHorse ||
-                entity instanceof Pig ||
-                entity instanceof Strider ||
-                entity instanceof Camel) {
+
+        if (entity instanceof AbstractHorse
+                || entity instanceof Pig
+                || entity instanceof Strider
+                || entity instanceof Camel) {
             if (stack.is(Items.SADDLE)) return true;
-            if (stack.is(Items.LEATHER_HORSE_ARMOR) ||
-                    stack.is(Items.IRON_HORSE_ARMOR) ||
-                    stack.is(Items.GOLDEN_HORSE_ARMOR) ||
-                    stack.is(Items.DIAMOND_HORSE_ARMOR)) {
+            if (stack.is(Items.LEATHER_HORSE_ARMOR)
+                    || stack.is(Items.IRON_HORSE_ARMOR)
+                    || stack.is(Items.GOLDEN_HORSE_ARMOR)
+                    || stack.is(Items.DIAMOND_HORSE_ARMOR)) {
                 return true;
             }
         }
 
-        if (entity instanceof Llama &&
-                stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof CarpetBlock) {
+        if (entity instanceof Llama
+                && stack.getItem() instanceof BlockItem bi
+                && bi.getBlock() instanceof CarpetBlock) {
             return true;
         }
 
-        if ((entity instanceof Llama || entity instanceof Donkey || entity instanceof Mule)
-                && stack.is(Items.CHEST)) {
+        if ((entity instanceof Llama || entity instanceof Donkey || entity instanceof Mule) && stack.is(Items.CHEST)) {
             return true;
         }
 
         if (entity instanceof ArmorStand) {
-            if (stack.has(DataComponents.EQUIPPABLE) ||
-                    stack.is(Items.ELYTRA) ||
-                    stack.is(Items.CARVED_PUMPKIN) ||
-                    stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof AbstractSkullBlock ||
-                    stack.is(Items.SHIELD)) {
+            if (stack.has(DataComponents.EQUIPPABLE)
+                    || stack.is(Items.ELYTRA)
+                    || stack.is(Items.CARVED_PUMPKIN)
+                    || (stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof AbstractSkullBlock)
+                    || stack.is(Items.SHIELD)) {
                 return true;
             }
         }
@@ -234,9 +248,8 @@ public abstract class DispenserProtectionMixin {
     @Unique
     private static boolean isWaterBottle(ItemStack stack) {
         if (!(stack.getItem() instanceof PotionItem)) return false;
-        var contents = stack.get(DataComponents.POTION_CONTENTS);
+        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
         if (contents == null) return false;
-
         return contents.is(Potions.WATER);
     }
 

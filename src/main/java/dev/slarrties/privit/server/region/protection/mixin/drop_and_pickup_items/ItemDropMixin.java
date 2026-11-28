@@ -9,6 +9,7 @@ import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.PlayerPermissionCache;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,11 +23,12 @@ public abstract class ItemDropMixin {
     @Inject(method = "drop(Z)V", at = @At("HEAD"), cancellable = true)
     private void preventDropSelectedItem(boolean all, CallbackInfo ci) {
         ServerPlayer serverPlayer = (ServerPlayer) (Object) this;
+
         boolean allowed = PlayerPermissionCache.isAllowed(serverPlayer, Rule.DROP_AND_PICKUP_ITEMS, serverPlayer.blockPosition());
         if (allowed) return;
 
+        InventorySyncSystem.syncHandSlotStrong(serverPlayer, InteractionHand.MAIN_HAND);
         PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ITEM_PICKUP, Color.RED);
-        InventorySyncSystem.syncFullInventory(serverPlayer);
         ci.cancel();
     }
 }

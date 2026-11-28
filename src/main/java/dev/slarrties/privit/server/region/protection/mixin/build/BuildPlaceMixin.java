@@ -45,7 +45,7 @@ public abstract class BuildPlaceMixin {
         if (!RegionPermissionChecker.isAllowed(player.getUUID(), Rule.BUILD, placePos, player.level())) {
             player.connection.send(new ClientboundBlockUpdatePacket(placePos, player.level().getBlockState(placePos)));
 
-            int slotId = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() + 36 : 45; // TODO
+            int slotId = hand == InteractionHand.MAIN_HAND ? player.getInventory().getSelectedSlot() + 36 : 45;
             player.connection.send(new ClientboundContainerSetSlotPacket(-2, 0, slotId, player.getItemInHand(hand)));
 
             PlayerNotification.trySend(player, NotificationType.DENY_PLACE_BLOCK, Color.RED);

@@ -37,8 +37,7 @@ import java.util.UUID;
 @Mixin(PistonBaseBlock.class)
 public abstract class PistonBlockProtectionMixin {
 
-    @Final @Shadow
-    private boolean isSticky;
+    @Final @Shadow private boolean isSticky;
 
     @Inject(method = "triggerEvent", at = @At("HEAD"), cancellable = true)
     private void handlePistonSyncedBlockEvent(BlockState state, Level level, BlockPos pos, int b0, int b1,
@@ -86,9 +85,11 @@ public abstract class PistonBlockProtectionMixin {
             ),
             cancellable = true
     )
-    private void checkPistonMovement(Level level, BlockPos pistonPos, Direction direction, boolean extending,
-                                     CallbackInfoReturnable<Boolean> cir,
-                                     @Local(ordinal = 0) PistonStructureResolver resolver) {
+    private void checkPistonMovement(
+            Level level, BlockPos pistonPos, Direction direction, boolean extending,
+            CallbackInfoReturnable<Boolean> cir,
+            @Local(ordinal = 0) PistonStructureResolver resolver
+    ) {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) return;
 
         PistonMovementContext context = PistonMovementContext.getCurrent();
@@ -96,7 +97,6 @@ public abstract class PistonBlockProtectionMixin {
 
         UUID responsible = context.getResponsible();
         if (responsible == null) return;
-        if (extending) return;
 
         BlockPos headTarget = pistonPos.relative(direction);
         if (!RegionPermissionChecker.isAllowed(responsible, Rule.USE_PISTONS, headTarget, serverLevel)) {
@@ -104,17 +104,24 @@ public abstract class PistonBlockProtectionMixin {
             cir.setReturnValue(false);
             return;
         }
+        if (resolver == null || !resolver.resolve()) return;
 
-        if (resolver != null && resolver.resolve()) {
-            Direction pushDirection = direction.getOpposite();
+        Direction pushDirection = extending ? direction : direction.getOpposite();
+        for (BlockPos movedPos : resolver.getToPush()) {
+            BlockPos destination = movedPos.relative(pushDirection);
 
-            for (BlockPos movedPos : resolver.getToPush()) {
-                BlockPos destination = movedPos.relative(pushDirection);
-                if (!RegionPermissionChecker.isAllowed(responsible, Rule.USE_PISTONS, destination, serverLevel)) {
-                    denyMovement(serverLevel, pistonPos, responsible);
-                    cir.setReturnValue(false);
-                    return;
-                }
+            if (!RegionPermissionChecker.isAllowed(responsible, Rule.USE_PISTONS, destination, serverLevel)) {
+                denyMovement(serverLevel, pistonPos, responsible);
+                cir.setReturnValue(false);
+                return;
+            }
+        }
+
+        for (BlockPos destroyedPos : resolver.getToDestroy()) {
+            if (!RegionPermissionChecker.isAllowed(responsible, Rule.USE_PISTONS, destroyedPos, serverLevel)) {
+                denyMovement(serverLevel, pistonPos, responsible);
+                cir.setReturnValue(false);
+                return;
             }
         }
     }

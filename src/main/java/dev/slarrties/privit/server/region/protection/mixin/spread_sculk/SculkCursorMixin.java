@@ -1,5 +1,7 @@
 package dev.slarrties.privit.server.region.protection.mixin.spread_sculk;
 
+import dev.slarrties.privit.common.region.rule.Rule;
+import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.tracking.context.SculkCursorDuck;
 import dev.slarrties.privit.server.tracking.context.SculkBloomContext;
 
@@ -10,7 +12,6 @@ import net.minecraft.world.level.block.SculkSpreader;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,18 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
-
+@AssociatedRule(Rule.SPREAD_SCULK)
 @Mixin(SculkSpreader.ChargeCursor.class)
 public abstract class SculkCursorMixin implements SculkCursorDuck {
 
-    @Shadow
-    private BlockPos pos;
-
-    @Shadow
-    private int charge;
-
-    @Unique
-    private UUID responsible;
+    @Unique private UUID responsible;
 
     @Override
     public @Nullable UUID getResponsible() {

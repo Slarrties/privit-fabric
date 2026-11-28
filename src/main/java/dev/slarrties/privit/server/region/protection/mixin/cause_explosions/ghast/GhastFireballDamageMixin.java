@@ -31,7 +31,7 @@ public abstract class GhastFireballDamageMixin {
     @Inject(method = "hitTargetOrDeflectSelf", at = @At("HEAD"), cancellable = true)
     private void preventGhastFireballDirectDamage(HitResult hitResult, CallbackInfoReturnable<ProjectileDeflection> cir) {
         if (!(hitResult instanceof EntityHitResult entityHitResult)) return;
-        if (!(((Object) this) instanceof Fireball fireball)) return; // TODO: is it works?
+        if (!(((Object) this) instanceof Fireball fireball)) return;
 
         Entity target = entityHitResult.getEntity();
         if (fireball.level() instanceof ServerLevel serverLevel) {

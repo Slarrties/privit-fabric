@@ -42,6 +42,7 @@ public abstract class BuildBreakMixin {
             return;
         }
 
+        // TODO: triggered upon destruction of any block
         BlockFallOriginTracker blockFallTracker = WorldRegistry.get(player.level())
                 .getTrackerManager()
                 .getBlockFallOriginTracker();

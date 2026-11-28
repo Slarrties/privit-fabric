@@ -23,10 +23,6 @@ public class PrivitMod implements ModInitializer {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
 	}
 
-	public static void debug(String msg, Object... args) {
-		LOGGER.info("[DEBUG] " + msg, args);
-	}
-
 	@Override
 	public void onInitialize() {
 		ConfigManager.init();

@@ -60,15 +60,13 @@ public final class DispenserEntityAssigner {
 
     private static void assignToProjectile(ServerLevel level, BlockPos pos, UUID responsible) {
         AABB box = new AABB(pos).inflate(2.0);
-        ServerPlayer serverPlayer = level.getServer()
-                .getPlayerList()
-                .getPlayer(responsible);
+        ServerPlayer serverPlayer = level.getServer().getPlayerList().getPlayer(responsible);
 
         if (serverPlayer != null) {
-            level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() == null)
-                    .forEach(projectile -> projectile.setOwner(serverPlayer));
+            var targets = level.getEntitiesOfClass(Projectile.class, box, p -> p.getOwner() == null);
+            targets.forEach(projectile -> projectile.setOwner(serverPlayer));
         } else {
-            PrivitMod.LOGGER.warn("[DispenserEntityAssigner] Could not find player {} ", responsible);
+            PrivitMod.LOGGER.warn("[assignToProjectile] player not found for {}", responsible);
         }
     }
 
@@ -105,10 +103,10 @@ public final class DispenserEntityAssigner {
         if (stack.is(Items.TNT)) return EntityType.TNT;
         if (stack.is(Items.FIRE_CHARGE)) return EntityType.SMALL_FIREBALL;
         if (stack.is(Items.SNOWBALL)) return EntityType.SNOWBALL;
-        if (stack.is(Items.EGG)) return EntityType.EGG;
         if (stack.is(Items.SPLASH_POTION)) return EntityType.SPLASH_POTION;
         if (stack.is(Items.LINGERING_POTION)) return EntityType.LINGERING_POTION;
         if (stack.is(Items.WIND_CHARGE)) return EntityType.WIND_CHARGE;
+        if (stack.getItem() instanceof EggItem) return EntityType.EGG;
         if (stack.getItem() instanceof ArrowItem) return EntityType.ARROW;
         return null;
     }
