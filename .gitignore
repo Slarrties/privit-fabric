@@ -37,3 +37,6 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# Ignore Gradle project-specific cache directory
+.gradle

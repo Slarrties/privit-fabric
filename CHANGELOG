@@ -142,3 +142,28 @@ To support the menu functionality, you need to install mod menu and cloth config
 ### Fixed
 
 - Fixed a bug that caused the game crash when loading chunks with sculk catalyst block.
+
+
+
+## 1.5.0 — 05-12-2026
+
+### Added
+
+- new rule INTERACT_WITH_LECTERNS has been added — players may be limited in their interaction with lecterns:
+                                                  - cannot place books on them
+                                                  - cannot remove books from them
+                                                  - reading the contents of books and turning the pages is still possible
+
+### Fixed
+
+- Fixed a bug where arrows fired by a player without the BUILD rule could destroy vases in the region.
+
+- Fixed a bug that allowed water-based block types to be placed, bypassing the BUILD rule restrictions.
+
+- Fixed a bug that allowed boats to break lily pads, bypassing the BUILD rule restrictions.
+
+- Fixed a bug that allowed players and mobs under its influence to trample turtle eggs, bypassing the INTERACT_WITH_ANIMALS rule.
+
+- Fixed a bug that allowed freezing water by equipping boots with the frost walker enchantment on entities (armor stands, mobs) bypassing the USE_FROST_WALKER rule restrictions.
+
+- Fixed a visual bug that allowed the MANAGE rule to be "turned off" in the rules list.

@@ -3,8 +3,8 @@ package dev.slarrties.privit.server.region.protection.mixin.use_frost_walker;
 import dev.slarrties.privit.common.region.Color;
 import dev.slarrties.privit.common.region.rule.Rule;
 import dev.slarrties.privit.common.notification.NotificationType;
-import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.world.WorldRegistry;
+import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 import dev.slarrties.privit.server.tracking.protection.InfluencedEntityTracker;
@@ -16,6 +16,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.enchantment.FrostWalkerEnchantment;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -26,7 +27,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import java.util.UUID;
 
 @AssociatedRule(Rule.USE_FROST_WALKER)
-@Mixin(net.minecraft.enchantment.FrostWalkerEnchantment.class)
+@Mixin(FrostWalkerEnchantment.class)
 public abstract class UseFrostWalkerMixin {
 
     @WrapOperation(
@@ -41,17 +42,17 @@ public abstract class UseFrostWalkerMixin {
         if (!newState.isOf(Blocks.FROSTED_ICE)) return original.call(world, pos, newState);
         if (!(world instanceof ServerWorld serverWorld)) return original.call(world, pos, newState);
 
-        UUID responsibleUuid = null;
+        UUID responsibleUuid;
         boolean isDirectPlayer = false;
 
         if (user instanceof ServerPlayerEntity player) {
             responsibleUuid = player.getUuid();
             isDirectPlayer = true;
         } else {
-            InfluencedEntityTracker influencedEntityTracker = WorldRegistry.get(serverWorld)
+            InfluencedEntityTracker influenced = WorldRegistry.get(serverWorld)
                     .getTrackerManager()
                     .getInfluencedEntityTracker();
-            responsibleUuid = influencedEntityTracker.getResponsible(user);
+            responsibleUuid = influenced.getResponsible(user);
         }
 
         if (responsibleUuid == null) return original.call(world, pos, newState);

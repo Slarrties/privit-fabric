@@ -4,9 +4,7 @@
 	"version": "${version}",
 	"name": "Privit",
 	"description": "Protect your territory",
-	"authors": [
-		"Slarrties"
-	],
+	"authors": ["Slarrties"],
 	"contact": {
 		"homepage": "https://modrinth.com/project/privit",
 		"sources": "https://github.com/Slarrties/privit-fabric"
@@ -23,7 +21,7 @@
 	},
 	"mixins": ["privit.mixins.json"],
 	"depends": {
-		"fabricloader": ">=0.14.23",
+		"fabricloader": ">=0.14.21",
 		"minecraft": "~1.20.1",
 		"java": ">=17",
 		"fabric-api": "*"

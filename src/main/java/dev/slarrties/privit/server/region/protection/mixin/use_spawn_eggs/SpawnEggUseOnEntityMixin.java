@@ -46,7 +46,7 @@ public abstract class SpawnEggUseOnEntityMixin {
 
         if (!allowed) {
             PlayerNotification.trySend(serverPlayer, NotificationType.DENY_USE_SPAWN_EGG, Color.RED);
-            cir.setReturnValue(java.util.Optional.empty());
+            cir.setReturnValue(Optional.empty());
         }
     }
 
