@@ -8,6 +8,7 @@ import dev.slarrties.privit.server.world.WorldRegistry;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 import dev.slarrties.privit.server.tracking.context.BoneMealUseContext;
+import dev.slarrties.privit.server.tracking.context.DispenserDispenseContext;
 import dev.slarrties.privit.server.tracking.protection.FireOriginTracker;
 import dev.slarrties.privit.server.tracking.protection.FluidOriginTracker;
 import dev.slarrties.privit.server.tracking.redstone.DispenserEntityAssigner;
@@ -67,6 +68,7 @@ public abstract class DispenserProtectionMixin {
         if (slot < 0) return;
 
         ItemStack stack = dispenser.getStack(slot);
+        DispenserDispenseContext.push(stack.copyWithCount(1), pos);
         Direction facing = state.get(DispenserBlock.FACING);
         BlockPos targetPos = pos.offset(facing);
 
@@ -141,12 +143,12 @@ public abstract class DispenserProtectionMixin {
             at = @At("TAIL")
     )
     private void onDispenseTail(ServerWorld world, BlockState state, BlockPos pos, CallbackInfo ci) {
-        if (!(world.getBlockEntity(pos) instanceof DispenserBlockEntity dispenser)) return;
+        DispenserDispenseContext ctx = DispenserDispenseContext.getCurrent();
+        if (ctx == null) return;
 
-        int slot = dispenser.chooseNonEmptySlot(world.random);
-        if (slot < 0) return;
+        ItemStack stack = ctx.getSnapshot();
+        if (stack == null || stack.isEmpty()) return;
 
-        ItemStack stack = dispenser.getStack(slot);
         Direction facing = state.get(DispenserBlock.FACING);
         BlockPos targetPos = pos.offset(facing);
         UUID responsible = RedstoneReceiverHandler.findResponsiblePlayer(world, pos);
@@ -181,9 +183,12 @@ public abstract class DispenserProtectionMixin {
         DispenserEntityAssigner.assignOwner(world, pos, null, stack);
     }
 
-    @Inject(method = "dispense(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;)V",
-            at = @At("RETURN"))
-    private void popBoneMealContext(ServerWorld world, BlockState state, BlockPos pos, CallbackInfo ci) {
+    @Inject(
+            method = "dispense(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/block/BlockState;Lnet/minecraft/util/math/BlockPos;)V",
+            at = @At("RETURN")
+    )
+    private void cleanupContexts(ServerWorld world, BlockState state, BlockPos pos, CallbackInfo ci) {
+        DispenserDispenseContext.pop();
         BoneMealUseContext.pop();
     }
 
@@ -202,14 +207,11 @@ public abstract class DispenserProtectionMixin {
     @Unique
     private boolean matchesAnimalOrStandInteraction(Entity entity, ItemStack stack) {
         if (entity instanceof SheepEntity && stack.isOf(Items.SHEARS)) return true;
-
         if (entity instanceof ArmadilloEntity && stack.isOf(Items.BRUSH)) return true;
-
         if (entity instanceof AbstractHorseEntity ||
                 entity instanceof PigEntity ||
                 entity instanceof StriderEntity ||
                 entity instanceof CamelEntity) {
-
             if (stack.isOf(Items.SADDLE)) return true;
             if (stack.isOf(Items.LEATHER_HORSE_ARMOR) ||
                     stack.isOf(Items.IRON_HORSE_ARMOR) ||
@@ -218,17 +220,12 @@ public abstract class DispenserProtectionMixin {
                 return true;
             }
         }
-
-        if (entity instanceof LlamaEntity &&
-                stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof CarpetBlock) {
+        if (entity instanceof LlamaEntity && stack.getItem() instanceof BlockItem bi && bi.getBlock() instanceof CarpetBlock) {
             return true;
         }
-
-        if ((entity instanceof LlamaEntity || entity instanceof DonkeyEntity || entity instanceof MuleEntity)
-                && stack.isOf(Items.CHEST)) {
+        if ((entity instanceof LlamaEntity || entity instanceof DonkeyEntity || entity instanceof MuleEntity) && stack.isOf(Items.CHEST)) {
             return true;
         }
-
         if (entity instanceof ArmorStandEntity) {
             if (stack.getItem() instanceof ArmorItem ||
                     stack.isOf(Items.ELYTRA) ||
