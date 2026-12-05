@@ -86,6 +86,7 @@ public final class NotificationHudOverlay implements HudElement {
             case DENY_BLOCK_FALL -> "privit.notification.deny_block_fall";
             case DENY_USE_BONE_MEAL -> "privit.notification.deny_use_bone_meal";
             case DENY_TRIGGER_RAID -> "privit.notification.deny_trigger_raid";
+            case DENY_INTERACT_LECTERN -> "privit.notification.deny_interact_lecterns";
         };
 
         currentMessage = Component.translatable(translationKey).getString();

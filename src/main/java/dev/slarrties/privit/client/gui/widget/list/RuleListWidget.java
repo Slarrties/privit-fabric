@@ -72,6 +72,7 @@ public class RuleListWidget extends BaseScrollableListWidget<Rule> {
         public RuleEntry(Rule rule) {
             super(rule, null);
             this.onClick = () -> {
+                if (data == Rule.MANAGE) return;
                 if (onRuleToggle != null) {
                     boolean current = isRuleEnabledGetter.apply(data);
                     onRuleToggle.accept(data, !current);

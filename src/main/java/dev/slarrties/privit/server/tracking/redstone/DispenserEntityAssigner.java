@@ -11,6 +11,7 @@ import dev.slarrties.privit.server.tracking.redstone.handler.RedstoneReceiverHan
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.EntityType;
@@ -93,7 +94,7 @@ public final class DispenserEntityAssigner {
     private static void assignToBoat(ServerLevel level, BlockPos pos, UUID responsible) {
         BoatOriginTracker boatOriginTracker = WorldRegistry.get(level).getTrackerManager().getBoatOriginTracker();
         AABB box = new AABB(pos).inflate(2.0);
-        level.getEntitiesOfClass(Boat.class, box,
+        level.getEntitiesOfClass(AbstractBoat.class, box,
                         boat -> boatOriginTracker.getResponsible(boat) == null)
                 .forEach(boat -> boatOriginTracker.record(boat, responsible));
     }

@@ -60,6 +60,7 @@
   "privit.rule.interact_with_fence_gates.name": "Fence gates",
   "privit.rule.interact_with_levers.name": "Levers",
   "privit.rule.interact_with_signs.name": "Signs",
+  "privit.rule.interact_with_lecterns.name": "Lecterns",
   "privit.rule.interact_with_boats.name": "Boats",
   "privit.rule.interact_with_minecarts.name": "Minecarts",
   "privit.rule.use_fluids.name": "Fluids",
@@ -101,6 +102,7 @@
   "privit.rule.interact_with_fence_gates.description": "Interact with fence gates\nIf this rule is §n§coff§r, members of this\ngroup cannot open or close fence gates\nin this region.",
   "privit.rule.interact_with_levers.description": "Interact with levers\nIf this rule is §n§coff§r, members of this\ngroup cannot toggle levers\nin this region.",
   "privit.rule.interact_with_signs.description": "Interact with signs\nIf this rule is §n§coff§r, members of this\ngroup cannot edit text on signs\nin this region.",
+  "privit.rule.interact_with_lecterns.description": "Interact with lecterns\nIf this rule is §n§coff§r, members of this group are limited\nin their interaction with lecterns:\n- cannot place books on them\n- cannot remove books from them\n§n§a- reading the contents of books and turning the pages\n§n§a is still possible",
   "privit.rule.interact_with_boats.description": "Interact with boats\nIf this rule is §n§coff§r, members of this\ngroup cannot interact with any boats\nin this region:\n- place boats by hand or dispenser\n- break boats\n- board and control boats\n- push boats",
   "privit.rule.interact_with_minecarts.description": "Interact with minecarts\nIf this rule is §n§coff§r, members of this\ngroup cannot interact with any minecarts\nin this region:\n- place minecarts by hand or dispenser\n- break minecarts\n- board and control minecarts\n- push minecarts",
   "privit.rule.use_fluids.description": "Use fluids\nIf this rule is §n§coff§r, members of this\ngroup cannot place or remove fluids\nin this region.\nFluids placed outside will not flow in.\nAttempts to melt ice blocks inside\nthe region are also prevented.",
@@ -182,6 +184,7 @@
   "privit.notification.deny_block_fall": "You cannot drop falling blocks into this region",
   "privit.notification.deny_use_bone_meal": "You cannot use bone meal in this region",
   "privit.notification.deny_trigger_raid": "You cannot trigger raid in this region",
+  "privit.notification.deny_interact_lecterns": "You cannot interact with lecterns in this region",
 
   "privit.command.help.header": "===== Privit commands =====",
   "privit.command.help.help": "/privit help — list available commands",
