@@ -152,3 +152,25 @@ To support the menu functionality, you need to install mod menu and cloth config
 - Fixed a bug that allowed freezing water by equipping boots with the frost walker enchantment on entities (armor stands, mobs) bypassing the USE_FROST_WALKER rule restrictions.
 
 - Fixed a visual bug that allowed the MANAGE rule to be "turned off" in the rules list.
+
+
+
+## 1.5.1 — 20-12-2026
+
+### Added
+
+- strengthening the protection mechanism for the BUILD rule: endermen spawned by a player without permissions or under such a player's influence will be unable to pick up or place blocks within the region.
+
+### Changed
+
+- the command '/privit here' has been renamed to '/privit info'
+
+### Fixed
+
+- with the INTERACT_WITH_ANIMALS rule disabled, players can no longer catch mobs in a bucket or release them from a bucket within the region.
+
+- additionally, the INTERACT_WITH_ANIMALS rule, now disabled for players, prevents them from damaging animals.
+
+- a vulnerability that allowed mob spawn eggs to be used by targeting liquid blocks, bypassing the USE_SPAWN_EGGS rule, has been fixed.
+
+- explosions caused by a player with the CAUSE_EXPLOSIONS rule disabled no longer knock back players within the region.

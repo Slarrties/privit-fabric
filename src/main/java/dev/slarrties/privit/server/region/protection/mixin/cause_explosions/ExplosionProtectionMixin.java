@@ -35,6 +35,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Map;
 import java.util.UUID;
 
 @AssociatedRule({
@@ -101,6 +102,27 @@ public abstract class ExplosionProtectionMixin {
         if (RegionPermissionChecker.isAllowed(responsible, rule, entity.getBlockPos(), serverWorld)) {
             original.call(entity, velocity);
         }
+    }
+
+    @WrapOperation(
+            method = "collectBlocksAndDamageEntities",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            )
+    )
+    private Object preventPlayerKnockbackSync(Map<Object, Object> map, Object key, Object value, Operation<Object> original) {
+        if (!(this.world instanceof ServerWorld serverWorld)) return original.call(map, key, value);
+        if (!(key instanceof ServerPlayerEntity player)) return original.call(map, key, value);
+
+        UUID responsible = getResponsiblePlayer(serverWorld);
+        if (responsible == null) return original.call(map, key, value);
+
+        Rule rule = getRuleToCheck();
+        boolean allowed = RegionPermissionChecker.isAllowed(responsible, rule, player.getBlockPos(), serverWorld);
+        if (!allowed) return null;
+
+        return original.call(map, key, value);
     }
 
     @Inject(method = "collectBlocksAndDamageEntities", at = @At("RETURN"))
