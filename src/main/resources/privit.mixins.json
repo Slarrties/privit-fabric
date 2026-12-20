@@ -11,6 +11,8 @@
     "build.LilyPadBoatDestructionMixin",
     "build.PumpkinCarveMixin",
     "build.ScaffoldingPlaceMixin",
+    "build.enderman.EndermanPickUpBlockProtectionMixin",
+    "build.enderman.EndermanPlaceBlockProtectionMixin",
     "build.entity.ArmorStandInteractMixin",
     "build.entity.ArmorStandPlaceMixin",
     "build.entity.BuildEntityAttackMixin",
@@ -137,6 +139,7 @@
     "use_leashes.UseLeashMixin",
     "use_leashes.UseLeashOnBlockMixin",
     "use_pistons.PistonBlockProtectionMixin",
+    "use_spawn_eggs.SpawnEggSpawnMixin",
     "use_spawn_eggs.SpawnEggUseOnBlockMixin",
     "use_spawn_eggs.SpawnEggUseOnEntityMixin",
     "use_sponges.SpongeAbsorbMixin"

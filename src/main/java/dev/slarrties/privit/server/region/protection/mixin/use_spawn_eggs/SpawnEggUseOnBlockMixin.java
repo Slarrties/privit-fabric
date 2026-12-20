@@ -1,13 +1,10 @@
 package dev.slarrties.privit.server.region.protection.mixin.use_spawn_eggs;
 
-import dev.slarrties.privit.common.region.Color;
 import dev.slarrties.privit.common.region.rule.Rule;
-import dev.slarrties.privit.common.notification.NotificationType;
-import dev.slarrties.privit.server.util.PlayerNotification;
-import dev.slarrties.privit.server.tracking.context.EntitySpawnContext;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
-import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
+import dev.slarrties.privit.server.tracking.context.EntitySpawnContext;
 
+import net.minecraft.block.BlockState;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.BlockPos;
@@ -24,31 +21,20 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(SpawnEggItem.class)
 public abstract class SpawnEggUseOnBlockMixin {
 
-    @Inject(
-            method = "useOnBlock(Lnet/minecraft/item/ItemUsageContext;)Lnet/minecraft/util/ActionResult;",
-            at = @At("HEAD"),
-            cancellable = true
-    )
-    private void preventSpawnEggOnProtectedBlock(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {
+    @Inject(method = "useOnBlock", at = @At("HEAD"))
+    private void pushSpawnContext(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {
         if (!(context.getPlayer() instanceof ServerPlayerEntity serverPlayer)) return;
 
-        BlockPos pos = context.getBlockPos();
-        boolean allowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.USE_SPAWN_EGGS, pos);
+        BlockPos clickedPos = context.getBlockPos();
+        BlockState state = context.getWorld().getBlockState(clickedPos);
+        BlockPos spawnPos = state.getCollisionShape(context.getWorld(), clickedPos).isEmpty() ?
+                clickedPos : clickedPos.offset(context.getSide());
 
-        if (!allowed) {
-            PlayerNotification.trySend(serverPlayer, NotificationType.DENY_USE_SPAWN_EGG, Color.RED);
-            cir.setReturnValue(ActionResult.FAIL);
-            return;
-        }
-
-        EntitySpawnContext.push(serverPlayer, Vec3d.of(pos.offset(context.getSide())));
+        EntitySpawnContext.push(serverPlayer, new Vec3d(spawnPos.getX(), spawnPos.getY(), spawnPos.getZ()));
     }
 
-    @Inject(
-            method = "useOnBlock(Lnet/minecraft/item/ItemUsageContext;)Lnet/minecraft/util/ActionResult;",
-            at = @At("RETURN")
-    )
-    private void popSpawnEggContext(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {
+    @Inject(method = "useOnBlock", at = @At("RETURN"))
+    private void popSpawnContext(ItemUsageContext context, CallbackInfoReturnable<ActionResult> cir) {
         EntitySpawnContext.pop();
     }
 }

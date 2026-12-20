@@ -25,21 +25,21 @@ import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 
-public final class HereCommand implements CommandModule, OperatorAccess {
+public final class InfoCommand implements CommandModule, OperatorAccess {
 
     @Override
     public void register(LiteralArgumentBuilder<ServerCommandSource> root) {
-        root.then(CommandManager.literal("here")
+        root.then(CommandManager.literal("info")
                 .requires(CommandPermissions::operator)
-                .executes(this::here));
+                .executes(this::info));
     }
 
     @Override
     public List<HelpLine> helpLines() {
-        return List.of(new HelpLine("privit.command.help.here", HelpLine.Access.OPERATOR));
+        return List.of(new HelpLine("privit.command.help.info", HelpLine.Access.OPERATOR));
     }
 
-    private int here(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+    private int info(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
         ServerCommandSource source = ctx.getSource();
         ServerPlayerEntity player = PlayerIdentityResolver.requirePlayer(source);
 
@@ -50,14 +50,14 @@ public final class HereCommand implements CommandModule, OperatorAccess {
         if (regionOpt.isEmpty()) {
             return CommandFeedback.success(
                     source,
-                    Text.translatable("privit.command.here.none")
+                    Text.translatable("privit.command.info.none")
             );
         }
 
         Region region = regionOpt.get();
 
         CommandFeedback.info(source,
-                Text.translatable("privit.command.here.header", region.name())
+                Text.translatable("privit.command.info.header", region.name())
                         .formatted(Formatting.GOLD));
 
         CommandFeedback.info(source, Text.literal("UUID: ").formatted(Formatting.GRAY)
@@ -68,10 +68,10 @@ public final class HereCommand implements CommandModule, OperatorAccess {
                 .orElse(Set.of());
 
         if (owners.isEmpty()) {
-            CommandFeedback.info(source, Text.translatable("privit.command.here.no_owners")
+            CommandFeedback.info(source, Text.translatable("privit.command.info.no_owners")
                     .formatted(Formatting.RED));
         } else {
-            CommandFeedback.info(source, Text.translatable("privit.command.here.owners")
+            CommandFeedback.info(source, Text.translatable("privit.command.info.owners")
                     .formatted(Formatting.GRAY));
 
             for (UUID ownerUuid : owners) {

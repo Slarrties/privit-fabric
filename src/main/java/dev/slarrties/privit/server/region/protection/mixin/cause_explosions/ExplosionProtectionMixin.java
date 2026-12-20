@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import java.util.Map;
 import java.util.UUID;
 
 @AssociatedRule({
@@ -70,7 +71,11 @@ public abstract class ExplosionProtectionMixin {
         if (RegionPermissionChecker.isAllowed(responsible, Rule.CAUSE_EXPLOSIONS, entity.getBlockPos(), serverWorld))
             return original.call(entity, source, amount);
 
-        sendDenyNotification(responsible, serverWorld);
+        ServerPlayerEntity serverPlayer = serverWorld.getServer()
+                .getPlayerManager()
+                .getPlayer(responsible);
+        PlayerNotification.trySend(serverPlayer, NotificationType.DENY_CAUSE_EXPLOSION, Color.RED);
+
         return false;
     }
 
@@ -96,6 +101,26 @@ public abstract class ExplosionProtectionMixin {
         if (RegionPermissionChecker.isAllowed(responsible, Rule.CAUSE_EXPLOSIONS, entity.getBlockPos(), serverWorld)) {
             original.call(entity, velocity);
         }
+    }
+
+    @WrapOperation(
+            method = "collectBlocksAndDamageEntities",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            )
+    )
+    private Object preventPlayerKnockbackSync(Map<Object, Object> map, Object key, Object value, Operation<Object> original) {
+        if (!(this.world instanceof ServerWorld serverWorld)) return original.call(map, key, value);
+        if (!(key instanceof ServerPlayerEntity player)) return original.call(map, key, value);
+
+        UUID responsible = getResponsiblePlayer(serverWorld);
+        if (responsible == null) return original.call(map, key, value);
+
+        boolean allowed = RegionPermissionChecker.isAllowed(responsible, Rule.CAUSE_EXPLOSIONS, player.getBlockPos(), serverWorld);
+        if (!allowed) return null;
+
+        return original.call(map, key, value);
     }
 
     @Inject(method = "collectBlocksAndDamageEntities", at = @At("RETURN"))
@@ -166,13 +191,5 @@ public abstract class ExplosionProtectionMixin {
             }
         }
         return null;
-    }
-
-    @Unique
-    private void sendDenyNotification(UUID responsible, ServerWorld serverWorld) {
-        ServerPlayerEntity serverPlayer = serverWorld.getServer()
-                .getPlayerManager()
-                .getPlayer(responsible);
-        PlayerNotification.trySend(serverPlayer, NotificationType.DENY_CAUSE_EXPLOSION, Color.RED);
     }
 }
