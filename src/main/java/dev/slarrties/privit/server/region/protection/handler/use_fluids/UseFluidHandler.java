@@ -15,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.BucketItem;
+import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.HitResult;
@@ -27,7 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 
-@AssociatedRule(Rule.USE_FLUIDS)
+@AssociatedRule({Rule.USE_FLUIDS, Rule.INTERACT_WITH_ANIMALS})
 public final class UseFluidHandler implements RuleEventHandler {
 
     @Override
@@ -52,24 +53,33 @@ public final class UseFluidHandler implements RuleEventHandler {
                 placePos = clickPos.offset(hitResult.getDirection().getUnitVec3i());
             }
 
-            boolean allowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.USE_FLUIDS, placePos);
-            if (!allowed) {
+            boolean fluidsAllowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.USE_FLUIDS, placePos);
+            if (!fluidsAllowed) {
                 sendDenyNotification(serverPlayer, stack);
                 InventorySyncSystem.syncHandSlot(serverPlayer, hand);
                 return InteractionResult.FAIL;
             }
 
+            if (isMobBucket(stack)) {
+                boolean animalsAllowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.INTERACT_WITH_ANIMALS, placePos);
+                if (!animalsAllowed) {
+                    PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ANIMAL_TAME_AND_BREED, Color.RED);
+                    InventorySyncSystem.syncHandSlot(serverPlayer, hand);
+                    return InteractionResult.FAIL;
+                }
+            }
+
             FluidPlacementContext.push(serverPlayer, placePos);
-            if (isFishBucket(stack)) EntitySpawnContext.push(serverPlayer, Vec3.atCenterOf(placePos));
+            if (isMobBucket(stack)) EntitySpawnContext.push(serverPlayer, Vec3.atCenterOf(placePos));
 
             return InteractionResult.PASS;
         });
 
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (level.isClientSide() || !(player instanceof ServerPlayer serverPlayer)) return InteractionResult.PASS;
-
             ItemStack stack = player.getItemInHand(hand);
             if (!isLiquidBucket(stack)) return InteractionResult.PASS;
+
             double reach = serverPlayer.blockInteractionRange();
             Vec3 start = serverPlayer.getEyePosition();
             Vec3 direction = serverPlayer.getLookAngle();
@@ -83,8 +93,8 @@ public final class UseFluidHandler implements RuleEventHandler {
                             serverPlayer
                     )
             );
-            BlockPos placePos;
 
+            BlockPos placePos;
             if (hitResult.getType() == HitResult.Type.BLOCK) {
                 BlockPos clickPos = hitResult.getBlockPos();
                 BlockState clickedState = level.getBlockState(clickPos);
@@ -95,15 +105,27 @@ public final class UseFluidHandler implements RuleEventHandler {
                     placePos = clickPos.offset(hitResult.getDirection().getUnitVec3i());
                 }
             } else {
-                return InteractionResult.FAIL;
+                return InteractionResult.PASS;
             }
 
-            boolean allowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.USE_FLUIDS, placePos);
-            if (!allowed) {
+            boolean fluidsAllowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.USE_FLUIDS, placePos);
+            if (!fluidsAllowed) {
                 sendDenyNotification(serverPlayer, stack);
                 InventorySyncSystem.syncHandSlot(serverPlayer, hand);
                 return InteractionResult.FAIL;
             }
+
+            if (isMobBucket(stack)) {
+                boolean animalsAllowed = RegionPermissionChecker.isAllowed(serverPlayer, Rule.INTERACT_WITH_ANIMALS, placePos);
+                if (!animalsAllowed) {
+                    PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ANIMAL_TAME_AND_BREED, Color.RED);
+                    InventorySyncSystem.syncHandSlot(serverPlayer, hand);
+                    return InteractionResult.FAIL;
+                }
+            }
+
+            FluidPlacementContext.push(serverPlayer, placePos);
+            if (isMobBucket(stack)) EntitySpawnContext.push(serverPlayer, Vec3.atCenterOf(placePos));
 
             return InteractionResult.PASS;
         });
@@ -113,13 +135,8 @@ public final class UseFluidHandler implements RuleEventHandler {
         return stack.getItem() instanceof BucketItem;
     }
 
-    private static boolean isFishBucket(ItemStack stack) {
-        return stack.is(Items.TROPICAL_FISH_BUCKET) ||
-                stack.is(Items.PUFFERFISH_BUCKET) ||
-                stack.is(Items.SALMON_BUCKET) ||
-                stack.is(Items.COD_BUCKET) ||
-                stack.is(Items.AXOLOTL_BUCKET) ||
-                stack.is(Items.TADPOLE_BUCKET);
+    private static boolean isMobBucket(ItemStack stack) {
+        return stack.getItem() instanceof MobBucketItem;
     }
 
     private static void sendDenyNotification(ServerPlayer serverPlayer, ItemStack stack) {

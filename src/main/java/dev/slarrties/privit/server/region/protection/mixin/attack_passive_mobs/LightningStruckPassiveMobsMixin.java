@@ -8,13 +8,16 @@ import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.animal.allay.Allay;
-import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 
@@ -26,7 +29,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.UUID;
 
-@AssociatedRule(Rule.ATTACK_PASSIVE_MOBS)
+@AssociatedRule({Rule.ATTACK_PASSIVE_MOBS, Rule.INTERACT_WITH_ANIMALS})
 @Mixin(Entity.class)
 public abstract class LightningStruckPassiveMobsMixin {
 
@@ -49,22 +52,35 @@ public abstract class LightningStruckPassiveMobsMixin {
 
         if (responsible == null) return;
 
-        boolean allowed = RegionPermissionChecker.isAllowed(responsible, Rule.ATTACK_PASSIVE_MOBS, entity.blockPosition(), serverLevel);
-        if (!allowed) {
-            ServerPlayer serverPlayer = serverLevel.getServer()
-                    .getPlayerList()
-                    .getPlayer(responsible);
+        BlockPos pos = entity.blockPosition();
+        ServerPlayer serverPlayer = serverLevel.getServer()
+                .getPlayerList()
+                .getPlayer(responsible);
+
+        if (!RegionPermissionChecker.isAllowed(responsible, Rule.ATTACK_PASSIVE_MOBS, pos, serverLevel)) {
             PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ATTACK_PASSIVE_MOB, Color.RED);
+            ci.cancel();
+            return;
+        }
+
+        if (isCoveredByInteractRule(entity) && !RegionPermissionChecker.isAllowed(responsible, Rule.INTERACT_WITH_ANIMALS, pos, serverLevel)) {
+            PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ANIMAL_TAME_AND_BREED, Color.RED);
             ci.cancel();
         }
     }
 
     @Unique
     private static boolean isProtectedPassiveEntity(Entity entity) {
-        return entity instanceof Animal ||
-                entity instanceof Villager ||
-                entity instanceof Allay ||
-                entity instanceof Axolotl ||
-                entity instanceof WanderingTrader;
+        return entity instanceof Animal
+                || entity instanceof WaterAnimal
+                || entity instanceof Bucketable
+                || entity instanceof Villager
+                || entity instanceof Allay
+                || entity instanceof WanderingTrader;
+    }
+
+    @Unique
+    private static boolean isCoveredByInteractRule(Entity entity) {
+        return entity instanceof AgeableMob || entity instanceof Bucketable;
     }
 }

@@ -9,17 +9,13 @@ import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 import dev.slarrties.privit.server.tracking.protection.InfluencedEntityTracker;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.allay.Allay;
-import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.animal.Bucketable;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
 import net.minecraft.world.damagesource.DamageSource;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.UUID;
 
-@AssociatedRule(Rule.ATTACK_PASSIVE_MOBS)
+@AssociatedRule({Rule.ATTACK_PASSIVE_MOBS, Rule.INTERACT_WITH_ANIMALS})
 @Mixin(LivingEntity.class)
 public abstract class AttackPassiveMobMixin {
 
@@ -43,11 +39,21 @@ public abstract class AttackPassiveMobMixin {
         UUID responsiblePlayerUuid = getResponsibleAttacker(source, level);
         if (responsiblePlayerUuid == null) return;
 
-        boolean allowed = RegionPermissionChecker.isAllowed(responsiblePlayerUuid, Rule.ATTACK_PASSIVE_MOBS, target.blockPosition(), level);
-        if (!allowed) {
+        BlockPos pos = target.blockPosition();
+
+        if (!RegionPermissionChecker.isAllowed(responsiblePlayerUuid, Rule.ATTACK_PASSIVE_MOBS, pos, level)) {
             cir.setReturnValue(false);
             if (source.getDirectEntity() instanceof ServerPlayer serverPlayer) {
                 PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ATTACK_PASSIVE_MOB, Color.RED);
+            }
+            return;
+        }
+
+        if (isCoveredByInteractRule(target)
+                && !RegionPermissionChecker.isAllowed(responsiblePlayerUuid, Rule.INTERACT_WITH_ANIMALS, pos, level)) {
+            cir.setReturnValue(false);
+            if (source.getDirectEntity() instanceof ServerPlayer serverPlayer) {
+                PlayerNotification.trySend(serverPlayer, NotificationType.DENY_ANIMAL_TAME_AND_BREED, Color.RED);
             }
         }
     }
@@ -57,7 +63,6 @@ public abstract class AttackPassiveMobMixin {
         Entity attacker = source.getDirectEntity();
         if (attacker == null) return null;
         if (attacker instanceof ServerPlayer player) return player.getUUID();
-
         if (attacker instanceof Mob mob) {
             InfluencedEntityTracker tracker = WorldRegistry.get(level)
                     .getTrackerManager()
@@ -80,10 +85,11 @@ public abstract class AttackPassiveMobMixin {
 
     @Unique
     private static boolean isPassive(LivingEntity entity) {
-        return entity instanceof Animal ||
-                entity instanceof Villager ||
-                entity instanceof Allay ||
-                entity instanceof Axolotl ||
-                entity instanceof WanderingTrader;
+        return entity instanceof PathfinderMob && !(entity instanceof Enemy);
+    }
+
+    @Unique
+    private static boolean isCoveredByInteractRule(LivingEntity entity) {
+        return entity instanceof AgeableMob || entity instanceof Bucketable;
     }
 }

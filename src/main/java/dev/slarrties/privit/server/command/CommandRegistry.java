@@ -26,7 +26,7 @@ public final class CommandRegistry {
             new DeleteCommand(),
             new GridCommand(),
 //            new AddOwnerCommand(),
-            new HereCommand()
+            new InfoCommand()
     );
 
     private CommandRegistry() {}

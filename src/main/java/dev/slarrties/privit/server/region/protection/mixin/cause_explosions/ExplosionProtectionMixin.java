@@ -36,6 +36,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @AssociatedRule({
@@ -119,6 +120,26 @@ public abstract class ExplosionProtectionMixin {
         if (RegionPermissionChecker.isAllowed(responsible, rule, entity.blockPosition(), this.level)) {
             original.call(entity, push);
         }
+    }
+
+    @WrapOperation(
+            method = "hurtEntities",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Ljava/util/Map;put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"
+            )
+    )
+    private Object preventPlayerKnockback(Map<Object, Object> map, Object key, Object value, Operation<Object> original) {
+        if (key instanceof ServerPlayer player) {
+            UUID responsible = resolveResponsible();
+
+            if (responsible != null) {
+                Rule rule = ruleToCheck();
+                boolean allowed = RegionPermissionChecker.isAllowed(responsible, rule, player.blockPosition(), this.level);
+                if (!allowed) return null;
+            }
+        }
+        return original.call(map, key, value);
     }
 
     @Inject(method = "createFire", at = @At("RETURN"))

@@ -25,20 +25,20 @@ import java.util.Set;
 import java.util.List;
 import java.util.UUID;
 
-public final class HereCommand implements CommandModule, OperatorAccess {
+public final class InfoCommand implements CommandModule, OperatorAccess {
     @Override
     public void register(LiteralArgumentBuilder<CommandSourceStack> root) {
-        root.then(Commands.literal("here")
+        root.then(Commands.literal("info")
                 .requires(CommandPermissions::canManage)
-                .executes(this::here));
+                .executes(this::info));
     }
 
     @Override
     public List<HelpLine> helpLines() {
-        return List.of(new HelpLine("privit.command.help.here", HelpLine.Access.OPERATOR));
+        return List.of(new HelpLine("privit.command.help.info", HelpLine.Access.OPERATOR));
     }
 
-    private int here(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
+    private int info(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         CommandSourceStack source = ctx.getSource();
         ServerPlayer player = PlayerIdentityResolver.requirePlayer(source);
         var regionOpt = WorldRegistry.get(player.level())
@@ -48,13 +48,13 @@ public final class HereCommand implements CommandModule, OperatorAccess {
         if (regionOpt.isEmpty()) {
             return CommandFeedback.success(
                     source,
-                    Component.translatable("privit.command.here.none")
+                    Component.translatable("privit.command.info.none")
             );
         }
 
         Region region = regionOpt.get();
         CommandFeedback.info(source,
-                Component.translatable("privit.command.here.header", region.name())
+                Component.translatable("privit.command.info.header", region.name())
                         .withStyle(ChatFormatting.GOLD));
         CommandFeedback.info(source, Component.literal("UUID: ").withStyle(ChatFormatting.GRAY)
                 .append(CommandText.clickableUuid(region.id())));
@@ -64,10 +64,10 @@ public final class HereCommand implements CommandModule, OperatorAccess {
                 .orElse(Set.of());
 
         if (owners.isEmpty()) {
-            CommandFeedback.info(source, Component.translatable("privit.command.here.no_owners")
+            CommandFeedback.info(source, Component.translatable("privit.command.info.no_owners")
                     .withStyle(ChatFormatting.RED));
         } else {
-            CommandFeedback.info(source, Component.translatable("privit.command.here.owners")
+            CommandFeedback.info(source, Component.translatable("privit.command.info.owners")
                     .withStyle(ChatFormatting.GRAY));
             for (UUID ownerUuid : owners) {
                 String name = PlayerIdentityResolver.resolveName(ownerUuid);
