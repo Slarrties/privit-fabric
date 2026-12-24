@@ -161,7 +161,7 @@ public class GroupEditScreen extends Screen {
     }
 
     private void closeScreen() {
-        this.minecraft.setScreen(new RegionScreen(controller, RegionScreen.Tab.PLAYER_GROUPS));
+        this.minecraft.gui.setScreen(new RegionScreen(controller, RegionScreen.Tab.PLAYER_GROUPS));
     }
 
     private void updateAcceptButtonState(String newName) {

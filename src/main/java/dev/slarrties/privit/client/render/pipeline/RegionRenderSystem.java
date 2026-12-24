@@ -5,7 +5,6 @@ import dev.slarrties.privit.client.render.config.RenderConfig;
 import dev.slarrties.privit.client.render.face.FaceMesh;
 import dev.slarrties.privit.client.render.face.FaceLayers;
 import dev.slarrties.privit.client.render.face.FaceTintCache;
-import dev.slarrties.privit.client.render.edge.EdgeLayers;
 import dev.slarrties.privit.client.render.edge.EdgeTintCache;
 import dev.slarrties.privit.client.render.state.RegionRenderEntry;
 import dev.slarrties.privit.client.render.state.RegionRenderCache;
@@ -14,7 +13,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 
@@ -45,8 +43,8 @@ public final class RegionRenderSystem {
     }
 
     public static void register() {
-        LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(RegionRenderSystem::renderFaces);
-        LevelRenderEvents.AFTER_TRANSLUCENT_TERRAIN.register(RegionRenderSystem::renderEdges);
+        LevelRenderEvents.COLLECT_SUBMITS.register(RegionRenderSystem::renderFaces);
+        LevelRenderEvents.COLLECT_SUBMITS.register(RegionRenderSystem::renderEdges);
     }
 
     public static void updateOrMerge(RegionRenderEntry entry) { INSTANCE.cache.updateOrMerge(entry); }
@@ -72,8 +70,8 @@ public final class RegionRenderSystem {
 
         INSTANCE.cleanupIfNeeded();
 
-        Vec3 cameraPos = client.gameRenderer.getMainCamera().position();
-        Frustum frustum = client.gameRenderer.getMainCamera().getCullFrustum();
+        Vec3 cameraPos = client.gameRenderer.mainCamera().position();
+        Frustum frustum = client.gameRenderer.mainCamera().getCullFrustum();
 
         List<FaceMesh> visible = new ArrayList<>();
         for (FaceMesh mesh : INSTANCE.cache.getCachedMeshes()) {
@@ -104,8 +102,8 @@ public final class RegionRenderSystem {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return;
 
-        Vec3 cameraPos = client.gameRenderer.getMainCamera().position();
-        Frustum frustum = client.gameRenderer.getMainCamera().getCullFrustum();
+        Vec3 cameraPos = client.gameRenderer.mainCamera().position();
+        Frustum frustum = client.gameRenderer.mainCamera().getCullFrustum();
 
         List<RegionRenderEntry> visible = new ArrayList<>();
         for (RegionRenderEntry entry : INSTANCE.cache.getActiveEntries()) {
@@ -118,18 +116,14 @@ public final class RegionRenderSystem {
 
         if (visible.isEmpty()) return;
 
-        RenderType edgeLayer = EdgeLayers.EDGE_QUADS;
-
         var matrices = context.poseStack();
         matrices.pushPose();
         try {
             matrices.translate(-cameraPos.x, -cameraPos.y, -cameraPos.z);
-            INSTANCE.getActiveAdapter().renderEdges(visible, context, edgeLayer);
+            INSTANCE.getActiveAdapter().renderEdges(visible, context);
         } finally {
             matrices.popPose();
         }
-
-        context.bufferSource().endBatch(edgeLayer);
     }
 
     private void cleanupIfNeeded() {

@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.entity.LivingEntity;
@@ -26,16 +26,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class SpawnEggSpawnMixin {
 
     @Inject(
-            method = "spawnMob(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;ZZ)Lnet/minecraft/world/InteractionResult;",
+            method = "spawnMob(Lnet/minecraft/world/entity/EntityType;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/core/BlockPos;ZZ)Lnet/minecraft/world/InteractionResult;",
             at = @At("HEAD"),
             cancellable = true
     )
-    private static void guardSpawnMob(LivingEntity user, ItemStack stack, Level level, BlockPos spawnPos,
-                                             boolean tryMoveDown, boolean movedUp, CallbackInfoReturnable<InteractionResult> cir) {
+    private static void guardSpawnMob(EntityType<?> type, LivingEntity user, ItemStack stack, ServerLevel level, BlockPos spawnPos,
+                                      boolean tryMoveDown, boolean movedUp, CallbackInfoReturnable<InteractionResult> cir) {
         if (!(user instanceof ServerPlayer serverPlayer)) return;
-        if (!(level instanceof ServerLevel serverLevel)) return;
 
-        boolean allowed = RegionPermissionChecker.isAllowed(serverPlayer.getUUID(), Rule.USE_SPAWN_EGGS, spawnPos, serverLevel);
+        boolean allowed = RegionPermissionChecker.isAllowed(serverPlayer.getUUID(), Rule.USE_SPAWN_EGGS, spawnPos, level);
         if (!allowed) {
             PlayerNotification.trySend(serverPlayer, NotificationType.DENY_USE_SPAWN_EGG, Color.RED);
             cir.setReturnValue(InteractionResult.FAIL);

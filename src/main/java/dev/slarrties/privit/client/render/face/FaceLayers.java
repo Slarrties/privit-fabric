@@ -44,7 +44,6 @@ public final class FaceLayers {
     private static RenderType createFillLayer(String suffix, Identifier texture) {
         RenderSetup setup = RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE)
                 .withTexture("Sampler0", texture)
-                .bufferSize(786432)
                 .createRenderSetup();
         return RenderType.create("privit:region_fill_" + suffix, setup);
     }

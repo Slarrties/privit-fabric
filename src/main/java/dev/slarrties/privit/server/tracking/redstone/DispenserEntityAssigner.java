@@ -15,10 +15,10 @@ import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.item.*;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.entity.vehicle.minecart.AbstractMinecart;
 
 import org.jetbrains.annotations.Nullable;
@@ -35,11 +35,11 @@ public final class DispenserEntityAssigner {
 
         if (entityType == null)
             entityType = getEntityTypeFromStack(stack);
-        if (entityType == EntityType.TNT) {
+        if (entityType == EntityTypes.TNT) {
             assignToTnt(level, dispenserPos, responsible);
         } else if (isProjectile(entityType)) {
             assignToProjectile(level, dispenserPos, responsible);
-        } else if (entityType == EntityType.TNT_MINECART || stack.getItem() instanceof MinecartItem) {
+        } else if (entityType == EntityTypes.TNT_MINECART || stack.getItem() instanceof MinecartItem) {
             assignToMinecart(level, dispenserPos, responsible);
         } else if (stack.getItem() instanceof BoatItem) {
             assignToBoat(level, dispenserPos, responsible);
@@ -101,27 +101,27 @@ public final class DispenserEntityAssigner {
 
     @Nullable
     private static EntityType<?> getEntityTypeFromStack(ItemStack stack) {
-        if (stack.is(Items.TNT)) return EntityType.TNT;
-        if (stack.is(Items.FIRE_CHARGE)) return EntityType.SMALL_FIREBALL;
-        if (stack.is(Items.SNOWBALL)) return EntityType.SNOWBALL;
-        if (stack.is(Items.SPLASH_POTION)) return EntityType.SPLASH_POTION;
-        if (stack.is(Items.LINGERING_POTION)) return EntityType.LINGERING_POTION;
-        if (stack.is(Items.WIND_CHARGE)) return EntityType.WIND_CHARGE;
-        if (stack.getItem() instanceof EggItem) return EntityType.EGG;
-        if (stack.getItem() instanceof ArrowItem) return EntityType.ARROW;
+        if (stack.is(Items.TNT)) return EntityTypes.TNT;
+        if (stack.is(Items.FIRE_CHARGE)) return EntityTypes.SMALL_FIREBALL;
+        if (stack.is(Items.SNOWBALL)) return EntityTypes.SNOWBALL;
+        if (stack.is(Items.SPLASH_POTION)) return EntityTypes.SPLASH_POTION;
+        if (stack.is(Items.LINGERING_POTION)) return EntityTypes.LINGERING_POTION;
+        if (stack.is(Items.WIND_CHARGE)) return EntityTypes.WIND_CHARGE;
+        if (stack.getItem() instanceof EggItem) return EntityTypes.EGG;
+        if (stack.getItem() instanceof ArrowItem) return EntityTypes.ARROW;
         return null;
     }
 
     private static boolean isProjectile(@Nullable EntityType<?> type) {
         if (type == null) return false;
-        return type == EntityType.SNOWBALL ||
-                type == EntityType.EGG ||
-                type == EntityType.LINGERING_POTION ||
-                type == EntityType.SPLASH_POTION ||
-                type == EntityType.WIND_CHARGE ||
-                type == EntityType.ARROW ||
-                type == EntityType.SPECTRAL_ARROW ||
-                type == EntityType.SMALL_FIREBALL ||
-                type == EntityType.FIREBALL;
+        return type == EntityTypes.SNOWBALL ||
+                type == EntityTypes.EGG ||
+                type == EntityTypes.LINGERING_POTION ||
+                type == EntityTypes.SPLASH_POTION ||
+                type == EntityTypes.WIND_CHARGE ||
+                type == EntityTypes.ARROW ||
+                type == EntityTypes.SPECTRAL_ARROW ||
+                type == EntityTypes.SMALL_FIREBALL ||
+                type == EntityTypes.FIREBALL;
     }
 }

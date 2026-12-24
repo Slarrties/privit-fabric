@@ -122,7 +122,7 @@ public class ConfirmPanelWidget implements GuiEventListener, Renderable, Narrata
     public boolean isFocused() { return false; }
 
     @Override
-    public NarrationPriority narrationPriority() { return NarratableEntry.NarrationPriority.NONE; }
+    public NarrationPriority narrationPriority() { return NarrationPriority.NONE; }
 
     @Override
     public void updateNarration(NarrationElementOutput output) {}

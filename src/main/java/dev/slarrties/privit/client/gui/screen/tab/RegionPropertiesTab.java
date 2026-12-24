@@ -123,7 +123,7 @@ public class RegionPropertiesTab implements ITabPanel {
         });
 
         colorButton = new GuiButton.Builder(Component.empty(), button -> {
-            Minecraft.getInstance().setScreen(new RegionColorScreen(this.controller));
+            Minecraft.getInstance().gui.setScreen(new RegionColorScreen(this.controller));
         })
                 .dimensions(buttonX, mainPanelY, BUTTON_SIZE, BUTTON_SIZE)
                 .icon(getColorPreviewIcon(), BUTTON_SIZE, BUTTON_SIZE, 0, -2)
@@ -160,8 +160,8 @@ public class RegionPropertiesTab implements ITabPanel {
                 RegionRenderSystem.disableAndRemove(regionId);
             }
 
-            if (Minecraft.getInstance().screen != null) {
-                Minecraft.getInstance().setScreen(null);
+            if (Minecraft.getInstance().gui.screen() != null) {
+                Minecraft.getInstance().gui.setScreen(null);
             }
         })
                 .dimensions(buttonX, mainPanelY, BUTTON_SIZE, BUTTON_SIZE)

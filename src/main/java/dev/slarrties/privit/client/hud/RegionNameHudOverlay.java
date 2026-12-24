@@ -82,7 +82,7 @@ public final class RegionNameHudOverlay implements HudElement {
     public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
-        if (minecraft.options.hideGui) return;
+        if (minecraft.gui.hud.isHidden()) return;
         if (cachedNameText == null) {
             precomputeTexts();
             if (cachedNameText == null) return;

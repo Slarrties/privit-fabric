@@ -164,7 +164,7 @@ public class RegionGroupsTab implements ITabPanel {
         extraTabButton = new GuiButton.Builder(Component.empty(), btn -> {
             getSelectedGroup().ifPresent(group -> {
                 if (!group.isOwnerGroup() && !group.isVisitorsGroup()) {
-                    Minecraft.getInstance().setScreen(new GroupEditScreen(controller, group));
+                    Minecraft.getInstance().gui.setScreen(new GroupEditScreen(controller, group));
                 }
             });
         })
@@ -229,7 +229,7 @@ public class RegionGroupsTab implements ITabPanel {
     }
 
     private void onAddPlayerClicked() {
-        getSelectedGroup().ifPresent(group -> Minecraft.getInstance().setScreen(new AddPlayerScreen(controller, group, this::updateRightContent)));
+        getSelectedGroup().ifPresent(group -> Minecraft.getInstance().gui.setScreen(new AddPlayerScreen(controller, group, this::updateRightContent)));
     }
 
     private void onRuleToggled(Rule rule, boolean newState) {

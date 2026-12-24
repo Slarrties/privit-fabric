@@ -162,7 +162,7 @@ public class AddPlayerScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(new RegionScreen(controller, RegionScreen.Tab.PLAYER_GROUPS));
+        this.minecraft.gui.setScreen(new RegionScreen(controller, RegionScreen.Tab.PLAYER_GROUPS));
     }
 
     @Override

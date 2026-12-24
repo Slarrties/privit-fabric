@@ -146,16 +146,9 @@ public abstract class IceMeltMixin {
         if (state.is(Blocks.REDSTONE_LAMP))
             return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT);
 
-        if (state.is(Blocks.COPPER_BULB)
-                || state.is(Blocks.EXPOSED_COPPER_BULB)
-                || state.is(Blocks.WEATHERED_COPPER_BULB)
-                || state.is(Blocks.OXIDIZED_COPPER_BULB)
-                || state.is(Blocks.WAXED_COPPER_BULB)
-                || state.is(Blocks.WAXED_EXPOSED_COPPER_BULB)
-                || state.is(Blocks.WAXED_WEATHERED_COPPER_BULB)
-                || state.is(Blocks.WAXED_OXIDIZED_COPPER_BULB)) {
+        if (Blocks.COPPER_BULB.asList().stream().anyMatch(state::is))
             return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT);
-        }
+
         return false;
     }
 }

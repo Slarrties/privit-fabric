@@ -34,7 +34,7 @@ public final class ClientPacketHandler {
         ClientPlayNetworking.registerGlobalReceiver(RegionGuiInitS2CPacket.TYPE, (payload, context) -> {
             context.client().execute(() -> {
                 Minecraft minecraft = Minecraft.getInstance();
-                if (minecraft.screen instanceof RegionScreen existingScreen)
+                if (minecraft.gui.screen() instanceof RegionScreen existingScreen)
                     existingScreen.onClose();
 
                 RegionGuiLocalState localState = RegionGuiLocalState.from(payload.state());
@@ -45,7 +45,7 @@ public final class ClientPacketHandler {
 
                 RegionGuiController controller = new RegionGuiController(localState);
                 if (payload.openGui())
-                    minecraft.setScreen(new RegionScreen(controller));
+                    minecraft.gui.setScreen(new RegionScreen(controller));
             });
         });
 
@@ -56,7 +56,7 @@ public final class ClientPacketHandler {
         ClientPlayNetworking.registerGlobalReceiver(RegionGuiUpdateS2CPacket.TYPE, (payload, context) -> {
             context.client().execute(() -> {
                 Minecraft client = Minecraft.getInstance();
-                if (!(client.screen instanceof RegionScreen screen)) return;
+                if (!(client.gui.screen() instanceof RegionScreen screen)) return;
 
                 RegionGuiController controller = screen.getController();
                 RegionGuiLocalState oldState = controller.getLocalState();
@@ -77,8 +77,8 @@ public final class ClientPacketHandler {
         ClientPlayNetworking.registerGlobalReceiver(RegionGuiCloseS2CPacket.TYPE, (payload, context) -> {
             context.client().execute(() -> {
                 Minecraft client = Minecraft.getInstance();
-                if (client.screen != null) {
-                    client.setScreen(null);
+                if (client.gui.screen() != null) {
+                    client.gui.setScreen(null);
                 }
             });
         });
@@ -126,11 +126,11 @@ public final class ClientPacketHandler {
             context.client().execute(() -> {
                 ClientPlayerIdentityCache.getInstance().updateFromPacket(payload.names());
                 Minecraft client = Minecraft.getInstance();
-                if (client.screen instanceof RegionScreen screen) {
+                if (client.gui.screen() instanceof RegionScreen screen){
                     RegionGuiController controller = screen.getController();
                     controller.suppressDuringRefresh(screen::applyUpdate);
                 }
-                if (client.screen instanceof AddPlayerScreen screen) {
+                if (client.gui.screen() instanceof AddPlayerScreen screen) {
                     RegionGuiController controller = screen.getController();
                     controller.suppressDuringRefresh(screen::onCacheUpdated);
                 }
@@ -141,7 +141,7 @@ public final class ClientPacketHandler {
             context.client().execute(() -> {
                 ClientPlayerIdentityCache.getInstance().updateFromSearchResults(payload.results());
                 Minecraft client = Minecraft.getInstance();
-                if (client.screen instanceof AddPlayerScreen screen) {
+                if (client.gui.screen() instanceof AddPlayerScreen screen) {
                     RegionGuiController controller = screen.getController();
                     controller.suppressDuringRefresh(screen::onCacheUpdated);
                 }

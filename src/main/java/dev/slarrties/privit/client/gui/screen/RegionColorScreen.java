@@ -73,7 +73,7 @@ public class RegionColorScreen extends Screen {
                 );
 
                 this.controller.sendUpdate(packet);
-                this.minecraft.setScreen(new RegionScreen(this.controller));
+                this.minecraft.gui.setScreen(new RegionScreen(this.controller));
             })
                     .dimensions(x, y, BUTTON_SIZE, BUTTON_SIZE)
                     .setBackground(BUTTON_BACKGROUND)
@@ -90,7 +90,7 @@ public class RegionColorScreen extends Screen {
         int cancelY = startY + 3 * (BUTTON_SIZE + GAP) + 25;
 
         addRenderableWidget(new GuiButton.Builder(Component.translatable("privit.gui.button.cancel"), btn -> {
-            this.minecraft.setScreen(new RegionScreen(this.controller));
+            this.minecraft.gui.setScreen(new RegionScreen(this.controller));
         })
                 .dimensions(cancelX, cancelY, cancelWidth, cancelHeight)
                 .setBackground(WIDE_BUTTON_BACKGROUND)
@@ -152,7 +152,7 @@ public class RegionColorScreen extends Screen {
 
     @Override
     public void onClose() {
-        this.minecraft.setScreen(new RegionScreen(this.controller));
+        this.minecraft.gui.setScreen(new RegionScreen(this.controller));
     }
 
     @Override
