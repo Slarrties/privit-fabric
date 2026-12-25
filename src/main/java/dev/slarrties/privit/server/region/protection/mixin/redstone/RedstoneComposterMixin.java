@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.Compostable;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.ComposterBlock;
@@ -29,25 +30,25 @@ public abstract class RedstoneComposterMixin {
     @Inject(method = "insertItem", at = @At("HEAD"))
     private static void onInsertItem(Entity entity, BlockState state, ServerLevel level, ItemStack itemStack,
                                      BlockPos pos, CallbackInfoReturnable<BlockState> cir) {
-            checkResponsobility(state, entity.level(), pos, entity);
+        checkResponsobility(state, entity.level(), pos, entity);
     }
 
     @Inject(method = "extractProduce", at = @At("HEAD"))
     private static void onExtractProduce(Entity entity, BlockState state, Level level, BlockPos pos,
                                          CallbackInfoReturnable<BlockState> cir) {
-            checkResponsobility(state, entity.level(), pos, entity);
+        checkResponsobility(state, entity.level(), pos, entity);
     }
 
     @Inject(method = "empty", at = @At("HEAD"))
     private static void onEmpty(Entity entity, BlockState state, LevelAccessor level, BlockPos pos,
                                 CallbackInfoReturnable<BlockState> cir) {
-            checkResponsobility(state, entity.level(), pos, entity);
+        checkResponsobility(state, entity.level(), pos, entity);
     }
 
-    @Inject(method = "addItem", at = @At("HEAD"))
-    private static void onAddItem(Entity entity, BlockState state, LevelAccessor level, BlockPos pos,
-                                  ItemStack itemStack, CallbackInfoReturnable<BlockState> cir) {
-            checkResponsobility(state, entity.level(), pos, entity);
+    @Inject(method = "addLayer", at = @At("HEAD"))
+    private static void onAddItem(Entity entity, BlockState state, ServerLevel level, BlockPos pos,
+                                  Compostable compostable, CallbackInfoReturnable<BlockState> cir) {
+        checkResponsobility(state, level, pos, entity);
     }
 
     @Unique

@@ -20,11 +20,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BoneMealPlacementMixin {
 
     @Inject(
-            method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z",
+            method = "setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;II)Z",
             at = @At("HEAD"),
             cancellable = true
     )
-    private void checkBoneMealPlacement(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<Boolean> cir) {
+    private void checkBoneMealPlacement(BlockPos pos, BlockState state, int flags, int recursionLeft,
+                                        CallbackInfoReturnable<Boolean> cir) {
         Level level = (Level) (Object) this;
         if (level.isClientSide()) return;
 

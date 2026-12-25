@@ -37,7 +37,7 @@ public abstract class WaterBottleMudMixin {
 
         BlockPos pos = context.getClickedPos();
         BlockState state = context.getLevel().getBlockState(pos);
-        if (!state.is(BlockTags.CONVERTABLE_TO_MUD)) return;
+        if (!state.is(BlockTags.CONVERTIBLE_TO_MUD)) return;
 
         if (!RegionPermissionChecker.isAllowed(serverPlayer.getUUID(), Rule.BUILD, pos, serverPlayer.level())) {
             PlayerNotification.trySend(serverPlayer, NotificationType.DENY_BREAK_BLOCK, Color.RED);

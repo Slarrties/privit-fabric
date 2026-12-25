@@ -88,7 +88,7 @@ public abstract class FallingBlockCascadeMixin {
                 || block instanceof ButtonBlock
                 || block instanceof LeverBlock
                 || block instanceof PressurePlateBlock
-                || block instanceof RedStoneWireBlock
+                || block instanceof RedstoneWireBlock
                 || block instanceof CarpetBlock
                 || block instanceof SnowLayerBlock
                 || block instanceof TripWireHookBlock;

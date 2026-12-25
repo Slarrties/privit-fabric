@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.TntBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -63,20 +64,19 @@ public abstract class TntBlockExplosionMixin {
         }
     }
 
-
     @Inject(
-            method = "prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z",
+            method = "prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/level/Level;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"
             ),
             locals = LocalCapture.CAPTURE_FAILSOFT
     )
-    private static void propagateResponsiblePlayerOnRedstoneActivation(Level level, BlockPos pos, LivingEntity source, CallbackInfoReturnable<Boolean> cir, ServerLevel serverLevel, PrimedTnt tnt) {
+    private static void propagateResponsiblePlayerOnPrime(Level level, BlockPos pos, LivingEntity source, ItemStack stack, CallbackInfoReturnable<Boolean> cir, ServerLevel serverLevel, PrimedTnt tnt) {
         if (level.isClientSide() || tnt == null) return;
         if (!(level instanceof ServerLevel serverLevel2)) return;
 
-        UUID responsible = null;
+        UUID responsible;
         if (source instanceof ServerPlayer player) {
             responsible = player.getUUID();
         } else {
@@ -95,7 +95,7 @@ public abstract class TntBlockExplosionMixin {
             method = "onProjectileHit",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/block/TntBlock;prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;)Z"
+                    target = "Lnet/minecraft/world/level/block/TntBlock;prime(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;)Z"
             ),
             cancellable = true
     )

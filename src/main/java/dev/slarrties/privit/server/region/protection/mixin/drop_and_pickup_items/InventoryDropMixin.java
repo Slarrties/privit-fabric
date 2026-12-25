@@ -7,8 +7,8 @@ import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.PlayerPermissionCache;
 
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -18,12 +18,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @AssociatedRule(Rule.DROP_AND_PICKUP_ITEMS)
-@Mixin(Player.class)
+@Mixin(ServerPlayer.class)
 public abstract class InventoryDropMixin {
 
     @Inject(method = "drop", at = @At("HEAD"), cancellable = true)
-    private void preventDropFromInventory(ItemStack stack, boolean thrownFromHand, CallbackInfoReturnable<ItemEntity> cir) {
-        if (!((Player) (Object) this instanceof ServerPlayer serverPlayer)) return;
+    private void preventDropFromInventory(ItemStack stack, boolean thrownFromHand,
+                                          Prediction prediction, CallbackInfoReturnable<ItemEntity> cir) {
+        ServerPlayer serverPlayer = (ServerPlayer) (Object) this;
 
         boolean allowed = PlayerPermissionCache.isAllowed(serverPlayer, Rule.DROP_AND_PICKUP_ITEMS, serverPlayer.blockPosition());
         if (allowed) return;

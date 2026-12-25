@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.RedStoneWireBlock;
+import net.minecraft.world.level.block.RedstoneWireBlock;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -87,8 +87,8 @@ public final class RedstoneTraceService {
                     queue.add(new TraceNode(neighbor, 20));
                     continue;
                 }
-                if (nState.getBlock() instanceof RedStoneWireBlock) {
-                    int wirePower = nState.getValue(RedStoneWireBlock.POWER);
+                if (nState.getBlock() instanceof RedstoneWireBlock) {
+                    int wirePower = nState.getValue(RedstoneWireBlock.POWER);
                     if (wirePower > 0) {
                         visited.add(nKey);
                         queue.add(new TraceNode(neighbor, Math.min(node.power - 1, wirePower)));

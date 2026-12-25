@@ -25,10 +25,10 @@ dependencies {
 	implementation "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
 
 	// Iris Shaders
-	implementation "maven.modrinth:YL57xq9U:gxZWWnKH"
+	implementation "maven.modrinth:YL57xq9U:fvZhQOqk"
 
 	// Sodium
-	implementation "maven.modrinth:AANobbMI:xJZxADzI"
+	implementation "maven.modrinth:AANobbMI:tFcTKXDx"
 }
 
 processResources {
@@ -59,6 +59,7 @@ jar {
 		rename { "${it}_$projectName"}
 	}
 }
+
 
 publishing {
 	publications {

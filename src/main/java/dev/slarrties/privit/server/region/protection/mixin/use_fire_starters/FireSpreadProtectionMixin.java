@@ -130,7 +130,7 @@ public abstract class FireSpreadProtectionMixin {
             method = "checkBurnOut",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z"
+                    target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             ),
             cancellable = true
     )
@@ -160,7 +160,7 @@ public abstract class FireSpreadProtectionMixin {
             method = "checkBurnOut",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z",
+                    target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
                     shift = At.Shift.AFTER
             )
     )
@@ -248,21 +248,25 @@ public abstract class FireSpreadProtectionMixin {
             method = "tick",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/server/level/ServerLevel;setBlock(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;I)Z",
-                    ordinal = 1
+                    target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z"
             ),
             cancellable = true
     )
-    private void protectAndTrackBigSpread(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random, CallbackInfo ci, @Local BlockPos.MutableBlockPos testPos) {
+    private void protectAndTrackBigSpread(BlockState state, ServerLevel serverLevel, BlockPos pos, RandomSource random,
+                                          CallbackInfo ci, @Local BlockPos.MutableBlockPos testPos) {
         BlockPos newPos = testPos.immutable();
-        FireOriginTracker fireTracker = WorldRegistry.get(serverLevel).getTrackerManager().getFireOriginTracker();
+        FireOriginTracker fireTracker = WorldRegistry.get(serverLevel)
+                .getTrackerManager()
+                .getFireOriginTracker();
         UUID responsible = fireTracker.getResponsible(pos);
 
         if (responsible != null) {
             boolean allowed = RegionPermissionChecker.isAllowed(responsible, Rule.USE_FIRE_STARTERS, newPos, serverLevel);
             if (allowed) {
                 fireTracker.propagate(pos, newPos);
-                BlockFallOriginTracker blockFallTracker = WorldRegistry.get(serverLevel).getTrackerManager().getBlockFallOriginTracker();
+                BlockFallOriginTracker blockFallTracker = WorldRegistry.get(serverLevel)
+                        .getTrackerManager()
+                        .getBlockFallOriginTracker();
                 blockFallTracker.record(newPos, responsible);
                 BlockFallContext.push(responsible, newPos);
             } else {

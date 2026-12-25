@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 
@@ -28,7 +29,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 @Mixin(AbstractThrownPotion.class)
 public abstract class AbstractThrownPotionMixin {
 
-    @Inject(method = "dowseFire", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "douseFire", at = @At("HEAD"), cancellable = true)
     private void filterDouseFire(BlockPos pos, CallbackInfo ci) {
         AbstractThrownPotion potion = (AbstractThrownPotion) (Object) this;
         if (!(potion.level() instanceof ServerLevel serverLevel)) return;
@@ -49,16 +50,17 @@ public abstract class AbstractThrownPotionMixin {
     }
 
     @WrapOperation(
-            method = "onHitAsWater",
+            method = "affectEntitiesAround",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/LivingEntity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"
             )
     )
-    private boolean filterWaterDamage(LivingEntity entity, ServerLevel level, net.minecraft.world.damagesource.DamageSource source, float amount, Operation<Boolean> original) {
+    private boolean filterWaterDamage(LivingEntity entity, ServerLevel level, DamageSource source,
+                                      float amount, Operation<Boolean> original) {
         AbstractThrownPotion potion = (AbstractThrownPotion) (Object) this;
-        if (potion.getOwner() instanceof ServerPlayer thrower &&
-                !RegionPermissionChecker.isAllowed(thrower.getUUID(), Rule.EXTINGUISH_FIRE, entity.blockPosition(), level)) {
+        if (potion.getOwner() instanceof ServerPlayer thrower
+                && !RegionPermissionChecker.isAllowed(thrower.getUUID(), Rule.EXTINGUISH_FIRE, entity.blockPosition(), level)) {
             return false;
         }
 
@@ -66,7 +68,7 @@ public abstract class AbstractThrownPotionMixin {
     }
 
     @WrapOperation(
-            method = "onHitAsWater",
+            method = "affectEntitiesAround",
             at = @At(
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/entity/LivingEntity;extinguishFire()V"

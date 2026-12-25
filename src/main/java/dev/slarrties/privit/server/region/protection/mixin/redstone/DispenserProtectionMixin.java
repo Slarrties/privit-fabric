@@ -115,7 +115,7 @@ public abstract class DispenserProtectionMixin {
         if (isWaterBottle(stack)) {
             BlockState targetState = level.getBlockState(targetPos);
 
-            if (targetState.is(BlockTags.CONVERTABLE_TO_MUD)) {
+            if (targetState.is(BlockTags.CONVERTIBLE_TO_MUD)) {
                 UUID responsible = RedstoneReceiverHandler.findResponsiblePlayer(level, pos);
                 if (!RegionPermissionChecker.isAllowed(responsible, Rule.BUILD, targetPos, level)) {
                     sendDenyAndCancel(level, pos, responsible, NotificationType.DENY_PLACE_BLOCK, ci);

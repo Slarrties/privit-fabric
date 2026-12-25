@@ -1,7 +1,5 @@
 package dev.slarrties.privit.common.block;
 
-import com.mojang.serialization.MapCodec;
-
 import dev.slarrties.privit.common.network.payload.s2c.RegionGridStateS2CPacket;
 import dev.slarrties.privit.common.network.payload.c2s.RegionGuiRequestC2SPacket;
 import dev.slarrties.privit.server.world.WorldRegistry;
@@ -28,13 +26,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import java.util.UUID;
 
 public class RegionTableBlock extends HorizontalDirectionalBlock {
-
-    public static final MapCodec<RegionTableBlock> CODEC = simpleCodec(RegionTableBlock::new);
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     public RegionTableBlock(Properties properties) {
         super(properties);

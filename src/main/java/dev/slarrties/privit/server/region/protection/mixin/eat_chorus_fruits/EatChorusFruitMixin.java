@@ -7,9 +7,11 @@ import dev.slarrties.privit.server.util.PlayerNotification;
 import dev.slarrties.privit.server.region.protection.AssociatedRule;
 import dev.slarrties.privit.server.region.protection.RegionPermissionChecker;
 
+import net.minecraft.tags.TagKey;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.consume_effects.TeleportRandomlyConsumeEffect;
 
@@ -26,12 +28,13 @@ public abstract class EatChorusFruitMixin {
             method = "apply",
             at = @At(
                     value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/LivingEntity;randomTeleport(DDDZ)Z"
+                    target = "Lnet/minecraft/world/entity/LivingEntity;randomTeleport(DDDZLnet/minecraft/tags/TagKey;)Z"
             )
     )
-    private boolean preventTeleportToProtectedRegion(LivingEntity user, double x, double y, double z, boolean particle, Operation<Boolean> original) {
+    private boolean preventTeleportToProtectedRegion(LivingEntity user, double x, double y, double z,
+                                                     boolean particle, TagKey<Block> teleportFilter, Operation<Boolean> original) {
         if (!(user instanceof ServerPlayer serverPlayer) || !(user.level() instanceof ServerLevel serverLevel))
-            return original.call(user, x, y, z, particle);
+            return original.call(user, x, y, z, particle, teleportFilter);
 
         BlockPos requestedPos = BlockPos.containing(x, y, z);
         if (!RegionPermissionChecker.isAllowed(serverPlayer.getUUID(), Rule.EAT_CHORUS_FRUITS, requestedPos, serverLevel)) {
@@ -43,7 +46,7 @@ public abstract class EatChorusFruitMixin {
         double prevY = user.getY();
         double prevZ = user.getZ();
 
-        boolean success = original.call(user, x, y, z, particle);
+        boolean success = original.call(user, x, y, z, particle, teleportFilter);
         if (success) {
             BlockPos actualPos = user.blockPosition();
 
