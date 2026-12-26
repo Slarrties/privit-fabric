@@ -1,9 +1,8 @@
 package dev.slarrties.privit.client.gui.widget.icon;
 
-import net.minecraft.util.Mth;
 import net.minecraft.resources.Identifier;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 
 public class TextureIcon implements Icon {
     private final int texWidth;
@@ -74,11 +73,11 @@ public class TextureIcon implements Icon {
                 break;
         }
 
-        drawWidth = Mth.clamp(drawWidth, 1, availableWidth);
-        drawHeight = Mth.clamp(drawHeight, 1, availableHeight);
+        drawWidth = Math.clamp(drawWidth, 1, availableWidth);
+        drawHeight = Math.clamp(drawHeight, 1, availableHeight);
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 texture,
                 drawX, drawY,
                 (float) drawU, (float) drawV,

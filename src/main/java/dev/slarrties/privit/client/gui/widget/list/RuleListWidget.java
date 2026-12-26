@@ -6,6 +6,7 @@ import dev.slarrties.privit.common.region.rule.Rule;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,10 +50,15 @@ public class RuleListWidget extends BaseScrollableListWidget<Rule> {
     protected boolean shouldSelectFirstByDefault() { return false; }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         clearPendingTooltip();
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        super.extractWidgetRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+
         if (!isMouseOver(mouseX, mouseY)) return;
+
         for (Entry<Rule> entry : entries) {
             if (!(entry instanceof RuleEntry re) || !re.isMouseOver(mouseX, mouseY)) continue;
             setPendingTooltip(
@@ -81,8 +87,8 @@ public class RuleListWidget extends BaseScrollableListWidget<Rule> {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight,
-                                             int mouseX, int mouseY, boolean hovered, boolean selected, float a) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x,
+                                             int entryWidth, int entryHeight, boolean hovered, boolean selected) {
             this.currentX = x;
             this.currentY = y;
             this.currentWidth = entryWidth;
@@ -131,7 +137,7 @@ public class RuleListWidget extends BaseScrollableListWidget<Rule> {
                 Minecraft minecraft = Minecraft.getInstance();
                 SoundEvent soundEvent = SoundEvents.VILLAGER_WORK_CARTOGRAPHER;
                 minecraft.getSoundManager().play(
-                        SimpleSoundInstance.forUI(soundEvent, 1.0F, 1.0F)
+                        SimpleSoundInstance.forUI(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(soundEvent), 1.0F, 1.0F)
                 );
                 onClick.run();
                 return true;

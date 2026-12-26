@@ -1,14 +1,13 @@
 package dev.slarrties.privit.client.gui.widget;
 
-import net.minecraft.util.Mth;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.CharacterEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -52,7 +51,7 @@ public class CustomTextField extends EditBox {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         if (!this.isVisible()) return;
 
         int fieldX = this.getX();
@@ -66,7 +65,7 @@ public class CustomTextField extends EditBox {
 
         if (currentBg != null) {
             graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     currentBg,
                     fieldX, fieldY,
                     0, 0,
@@ -77,7 +76,7 @@ public class CustomTextField extends EditBox {
 
         Font font = Minecraft.getInstance().font;
         String text = this.getValue();
-        int cursor = Mth.clamp(this.getCursorPosition(), 0, text.length());
+        int cursor = Math.clamp(this.getCursorPosition(), 0, text.length());
         int paddingLeft = 6;
         int paddingRight = 6;
         int textX = fieldX + paddingLeft;

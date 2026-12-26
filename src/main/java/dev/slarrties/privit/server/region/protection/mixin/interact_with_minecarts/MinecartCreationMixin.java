@@ -23,11 +23,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MinecartCreationMixin {
 
     @Inject(method = "createMinecart", at = @At("RETURN"))
-    private static void onMinecartCreated(
-            Level level, double x, double y, double z,
-            EntityType<?> type, EntitySpawnReason reason, ItemStack stack,
-            Player player, CallbackInfoReturnable<AbstractMinecart> cir
-    ) {
+    private static void onMinecartCreated(Level level, double x, double y, double z, EntitySpawnReason reason,
+                                          ItemStack itemStack, Player player, CallbackInfoReturnable<AbstractMinecart> cir) {
         AbstractMinecart minecart = cir.getReturnValue();
         if (minecart == null || player == null) return;
         if (minecart instanceof MinecartTNT && level instanceof ServerLevel serverLevel) {

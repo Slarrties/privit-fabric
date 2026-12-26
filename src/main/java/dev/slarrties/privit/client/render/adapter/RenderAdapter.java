@@ -19,7 +19,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
 import net.minecraft.client.renderer.feature.CustomFeatureRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 
 import org.joml.Matrix4f;
 
@@ -41,7 +41,7 @@ public class RenderAdapter {
         this.faceLayers = Objects.requireNonNull(faceLayers);
     }
 
-    public void renderFaces(List<FaceMesh> meshes, LevelRenderContext context) {
+    public void renderFaces(List<FaceMesh> meshes, LevelSubmitContext context) {
         PoseStack poseStack = context.poseStack();
         OrderedSubmitNodeCollector ordered = context.submitNodeCollector().order(0);
 
@@ -77,7 +77,7 @@ public class RenderAdapter {
         }
     }
 
-    public void renderEdges(List<RegionRenderEntry> entries, LevelRenderContext context) {
+    public void renderEdges(List<RegionRenderEntry> entries, LevelSubmitContext context) {
         PoseStack poseStack = context.poseStack();
         OrderedSubmitNodeCollector ordered = context.submitNodeCollector().order(0);
 

@@ -14,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 
 import java.util.List;
 import java.util.UUID;
@@ -64,7 +64,7 @@ public final class RegionRenderSystem {
         return renderAdapter;
     }
 
-    private static void renderFaces(LevelRenderContext context) {
+    private static void renderFaces(LevelSubmitContext context) {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return;
 
@@ -98,7 +98,7 @@ public final class RegionRenderSystem {
         }
     }
 
-    private static void renderEdges(LevelRenderContext context) {
+    private static void renderEdges(LevelSubmitContext context) {
         Minecraft client = Minecraft.getInstance();
         if (client.level == null || client.player == null) return;
 

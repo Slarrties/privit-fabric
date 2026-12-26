@@ -16,11 +16,11 @@ import dev.slarrties.privit.common.network.payload.c2s.RegionGuiCancelC2SPacket;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import java.util.Map;
@@ -168,23 +168,23 @@ public class RegionScreen extends Screen {
     public RegionGuiController getController() { return controller; }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         ITabPanel activeTab = tabs.get(currentTab);
 
-        if (activeTab != null) activeTab.extractRenderState(graphics, mouseX, mouseY, delta);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        if (activeTab != null) activeTab.extractRenderState(graphics);
+        super.extractRenderState(graphics);
         if (activeTab != null) activeTab.renderPendingTooltips(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         int x = (width - BG_WIDTH) / 2;
         int y = (height - BG_HEIGHT) / 2;
 
         graphics.fillGradient(0, 0, width, height, 0xC0101010, 0xD0101010);
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BACKGROUND,
                 x, y, 0, 0,
                 BG_WIDTH, BG_HEIGHT,
@@ -192,7 +192,7 @@ public class RegionScreen extends Screen {
         );
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 currentTab == Tab.REGION_PROPERTIES ? BACKGROUND_BLUEPRINT : BACKGROUND_BOOK,
                 x, y, 0, 0,
                 BG_WIDTH, BG_HEIGHT,

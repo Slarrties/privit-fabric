@@ -117,7 +117,7 @@ public class RegionGroupsTab implements ITabPanel {
                 this::onAddPlayerClicked,
                 false
         );
-        playerList.visible = false;
+        playerList.setVisible(false);
 
         ruleList = new RuleListWidget(
                 rightX,
@@ -128,7 +128,7 @@ public class RegionGroupsTab implements ITabPanel {
                 rule -> getSelectedGroup().map(g -> g.isRuleEnabled(rule)).orElse(false),
                 this::onRuleToggled
         );
-        ruleList.visible = false;
+        ruleList.setVisible(false);
 
         groupList = new GroupListWidget(
                 x + MARGIN + 9,
@@ -277,8 +277,8 @@ public class RegionGroupsTab implements ITabPanel {
     private void updateRightContent() {
         Optional<RegionPlayerGroup> groupOpt = getSelectedGroup();
         if (groupOpt.isEmpty()) {
-            playerList.visible = false;
-            ruleList.visible = false;
+            playerList.setVisible(false);
+            ruleList.setVisible(false);
             return;
         }
 
@@ -288,11 +288,11 @@ public class RegionGroupsTab implements ITabPanel {
         ruleList.refreshEntries(group.getRuleSettings().getActiveRules());
 
         if (currentSubTab == SubTab.RULES) {
-            playerList.visible = false;
-            ruleList.visible = true;
+            playerList.setVisible(false);
+            ruleList.setVisible(true);
         } else {
-            ruleList.visible = false;
-            playerList.visible = true;
+            ruleList.setVisible(false);
+            playerList.setVisible(true);
         }
 
         updateButtonStates();
@@ -345,7 +345,7 @@ public class RegionGroupsTab implements ITabPanel {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int titleWidth = font.width(Component.translatable("privit.gui.groups.text.title"));
         int titleX = x + (widthCenter - titleWidth) / 2;
         graphics.text(font,
@@ -383,10 +383,10 @@ public class RegionGroupsTab implements ITabPanel {
 
     @Override
     public void updateVisibility() {
-        for (AbstractWidget w : getWidgets()) w.visible = isTabVisible;
+        for (AbstractWidget w : getWidgets()) w.setVisible(isTabVisible);
         if (isTabVisible) {
-            if (playerList != null) playerList.visible = (currentSubTab == SubTab.PLAYERS);
-            if (ruleList != null) ruleList.visible = (currentSubTab == SubTab.RULES);
+            if (playerList != null) playerList.setVisible(currentSubTab == SubTab.PLAYERS);
+            if (ruleList != null) ruleList.setVisible(currentSubTab == SubTab.RULES);
         }
     }
 

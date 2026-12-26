@@ -6,7 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -14,6 +14,7 @@ import net.minecraft.client.gui.components.Renderable;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarratableEntry;
+import net.minecraft.client.gui.narration.NarrationTrigger;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 
 public class ConfirmPanelWidget implements GuiEventListener, Renderable, NarratableEntry {
@@ -72,18 +73,18 @@ public class ConfirmPanelWidget implements GuiEventListener, Renderable, Narrata
 
     public void setVisible(boolean visible) {
         this.visible = visible;
-        acceptButton.visible = visible;
-        cancelButton.visible = visible;
+        acceptButton.setVisible(visible);
+        cancelButton.setVisible(visible);
     }
 
     public boolean isVisible() { return visible; }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (!visible) return;
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BACKGROUND,
                 x, y,
                 0, 0,
@@ -99,8 +100,8 @@ public class ConfirmPanelWidget implements GuiEventListener, Renderable, Narrata
                 0xFFFFFFFF
         );
 
-        acceptButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        cancelButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        acceptButton.extractRenderState(graphics);
+        cancelButton.extractRenderState(graphics);
     }
 
     @Override
@@ -122,8 +123,10 @@ public class ConfirmPanelWidget implements GuiEventListener, Renderable, Narrata
     public boolean isFocused() { return false; }
 
     @Override
-    public NarrationPriority narrationPriority() { return NarrationPriority.NONE; }
+    public void updateNarration(NarrationElementOutput output) {}
 
     @Override
-    public void updateNarration(NarrationElementOutput output) {}
+    public NarrationPriority narrationPriority(NarrationTrigger narrationTrigger) {
+        return NarrationPriority.NONE;
+    }
 }

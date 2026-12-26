@@ -179,7 +179,7 @@ public class RegionPropertiesTab implements ITabPanel {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {}
+    public void extractRenderState(GuiGraphicsExtractor graphics) {}
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
@@ -200,7 +200,7 @@ public class RegionPropertiesTab implements ITabPanel {
     @Override
     public void updateVisibility() {
         for (AbstractWidget w : widgets) {
-            w.visible = isTabVisible;
+            w.setVisible(isTabVisible);
         }
     }
 

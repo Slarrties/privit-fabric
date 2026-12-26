@@ -124,6 +124,7 @@
     "use_bone_meal.BoneMealPlacementMixin",
     "use_fire_starters.AbstractFireSpreadProtectionMixin",
     "use_fire_starters.FireballCollisionMixin",
+    "use_fire_starters.FireBlockDestroyProtectionMixin",
     "use_fire_starters.FireSpreadProtectionMixin",
     "use_fire_starters.FireStarterBoatProtectionMixin",
     "use_fire_starters.GhastFireballFireMixin",

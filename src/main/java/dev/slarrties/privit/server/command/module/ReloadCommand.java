@@ -19,7 +19,7 @@ public final class ReloadCommand implements CommandModule, OperatorAccess {
     @Override
     public void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(Commands.literal("reload")
-                .requires(CommandPermissions::canManage)
+                .requires(CommandPermissions.MANAGE_REQUIREMENT)
                 .executes(ctx -> {
                     try {
                         ConfigManager.reload();

@@ -460,24 +460,24 @@ public class RegionAreaWidget {
     }
 
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        posXField.extractRenderState(graphics, mouseX, mouseY, delta);
-        posXPlusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        posXMinusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        negXField.extractRenderState(graphics, mouseX, mouseY, delta);
-        negXPlusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        negXMinusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        posYField.extractRenderState(graphics, mouseX, mouseY, delta);
-        posYPlusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        posYMinusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        negYField.extractRenderState(graphics, mouseX, mouseY, delta);
-        negYPlusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        negYMinusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        posZField.extractRenderState(graphics, mouseX, mouseY, delta);
-        posZPlusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        posZMinusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        negZField.extractRenderState(graphics, mouseX, mouseY, delta);
-        negZPlusButton.extractRenderState(graphics, mouseX, mouseY, delta);
-        negZMinusButton.extractRenderState(graphics, mouseX, mouseY, delta);
+        posXField.extractRenderState(graphics);
+        posXPlusButton.extractRenderState(graphics);
+        posXMinusButton.extractRenderState(graphics);
+        negXField.extractRenderState(graphics);
+        negXPlusButton.extractRenderState(graphics);
+        negXMinusButton.extractRenderState(graphics);
+        posYField.extractRenderState(graphics);
+        posYPlusButton.extractRenderState(graphics);
+        posYMinusButton.extractRenderState(graphics);
+        negYField.extractRenderState(graphics);
+        negYPlusButton.extractRenderState(graphics);
+        negYMinusButton.extractRenderState(graphics);
+        posZField.extractRenderState(graphics);
+        posZPlusButton.extractRenderState(graphics);
+        posZMinusButton.extractRenderState(graphics);
+        negZField.extractRenderState(graphics);
+        negZPlusButton.extractRenderState(graphics);
+        negZMinusButton.extractRenderState(graphics);
     }
 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

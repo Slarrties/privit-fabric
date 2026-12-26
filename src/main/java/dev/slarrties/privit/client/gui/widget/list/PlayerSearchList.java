@@ -89,8 +89,8 @@ public class PlayerSearchList extends BaseScrollableListWidget<PlayerIdentity> {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight,
-                                             int mouseX, int mouseY, boolean hovered, boolean selected, float a) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x,
+                                             int entryWidth, int entryHeight, boolean hovered, boolean selected) {
             PlayerIdentity identity = data;
             if (hovered || selected) {
                 graphics.fill(x, y, x + entryWidth, y + entryHeight,

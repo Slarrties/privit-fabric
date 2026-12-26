@@ -30,7 +30,7 @@ public final class RegionsCommand implements CommandModule, PlayerAccess, Operat
         root.then(Commands.literal("regions")
                 .executes(this::own)
                 .then(PlayerIdentityArgument.player("player")
-                        .requires(CommandPermissions::canManage)
+                        .requires(CommandPermissions.MANAGE_REQUIREMENT)
                         .executes(this::other)));
     }
 

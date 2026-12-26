@@ -30,7 +30,7 @@ public final class AddOwnerCommand implements CommandModule, OperatorAccess {
     @Override
     public void register(LiteralArgumentBuilder<CommandSourceStack> root) {
         root.then(Commands.literal("addowner")
-                .requires(CommandPermissions::canManage)
+                .requires(CommandPermissions.MANAGE_REQUIREMENT)
                 .then(Commands.argument("region", UuidArgument.uuid())
                         .then(PlayerIdentityArgument.player("player")
                                 .executes(this::addOwner))));

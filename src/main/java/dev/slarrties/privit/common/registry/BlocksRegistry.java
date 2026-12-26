@@ -10,8 +10,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
 
 public final class BlocksRegistry {
@@ -23,7 +23,7 @@ public final class BlocksRegistry {
             BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(5.0f, 1200.0f)
-                    .sound(SoundType.METAL)
+                    .sound(BlockSoundSets.METAL)
                     .noOcclusion()
                     .setId(REGION_TABLE_KEY)
     );

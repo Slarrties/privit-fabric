@@ -6,7 +6,6 @@ import dev.slarrties.privit.common.config.ConfigManager;
 import dev.slarrties.privit.common.config.sections.HudSection;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.TextColor;
@@ -79,7 +78,7 @@ public final class RegionNameHudOverlay implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null) return;
         if (minecraft.gui.hud.isHidden()) return;

@@ -4,9 +4,8 @@ import dev.slarrties.privit.PrivitMod;
 import dev.slarrties.privit.client.render.state.RenderPriority;
 
 import net.minecraft.resources.Identifier;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 
 import java.util.Map;
 import java.util.EnumMap;
@@ -26,7 +25,7 @@ public final class FaceLayers {
 
     private void initializeAssets() {
         Identifier originalTex = Identifier.fromNamespaceAndPath(PrivitMod.MOD_ID, "textures/region/real.png");
-        layersCache.put(RenderPriority.ORIGINAL, new RenderType[]{ createFillLayer("original", originalTex) });
+        layersCache.put(RenderPriority.ORIGINAL, new RenderType[]{ createFillLayer(originalTex) });
 
         for (RenderPriority type : new RenderPriority[]{RenderPriority.DRAFT, RenderPriority.CONFLICT}) {
             int frameCount = animationController.getFrameCount(type);
@@ -35,17 +34,14 @@ public final class FaceLayers {
             for (int i = 1; i <= frameCount; i++) {
                 Identifier tex = Identifier.fromNamespaceAndPath(PrivitMod.MOD_ID,
                         "textures/region/" + subfolder + "/" + i + ".png");
-                layers[i - 1] = createFillLayer(type.name().toLowerCase() + "_" + i, tex);
+                layers[i - 1] = createFillLayer(tex);
             }
             layersCache.put(type, layers);
         }
     }
 
-    private static RenderType createFillLayer(String suffix, Identifier texture) {
-        RenderSetup setup = RenderSetup.builder(RenderPipelines.ENTITY_TRANSLUCENT_EMISSIVE)
-                .withTexture("Sampler0", texture)
-                .createRenderSetup();
-        return RenderType.create("privit:region_fill_" + suffix, setup);
+    private static RenderType createFillLayer(Identifier texture) {
+        return RenderTypes.entityTranslucentEmissive(texture);
     }
 
     private static final class AnimationController {

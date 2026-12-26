@@ -113,8 +113,8 @@ public class PlayerListWidget extends BaseScrollableListWidget<PlayerIdentity> {
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight,
-                                             int mouseX, int mouseY, boolean hovered, boolean selected, float a) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x,
+                                             int entryWidth, int entryHeight, boolean hovered, boolean selected) {
             String displayName = data.getDisplayName();
             int textColor = hovered ? 0xFFFFFFFF : 0xFFF5F5F5;
 
@@ -130,7 +130,7 @@ public class PlayerListWidget extends BaseScrollableListWidget<PlayerIdentity> {
             removeButton.setX(x + entryWidth - 22);
             removeButton.setY(y + (entryHeight - 18) / 2);
             updateRemoveButtonState();
-            removeButton.extractRenderState(graphics, mouseX, mouseY, a);
+            removeButton.extractRenderState(graphics);
 
             graphics.fill(x + 6, y + entryHeight - 1, x + entryWidth - 6, y + entryHeight, 0x10FFFFFF);
         }
@@ -150,8 +150,8 @@ public class PlayerListWidget extends BaseScrollableListWidget<PlayerIdentity> {
         public AddPlayerEntry() { super(null, onAddClicked); }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight,
-                                             int mouseX, int mouseY, boolean hovered, boolean selected, float a) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x,
+                                             int entryWidth, int entryHeight, boolean hovered, boolean selected) {
             int textColor = hovered ? 0xFFA8FFC0 : 0xFF8AE0A2;
             Minecraft minecraft = Minecraft.getInstance();
 
@@ -168,6 +168,7 @@ public class PlayerListWidget extends BaseScrollableListWidget<PlayerIdentity> {
 
         @Override
         public void setFocused(boolean focused) {}
+
         @Override
         public boolean isFocused() { return false; }
     }

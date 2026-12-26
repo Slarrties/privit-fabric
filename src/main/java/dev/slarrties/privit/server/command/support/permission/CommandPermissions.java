@@ -1,12 +1,16 @@
 package dev.slarrties.privit.server.command.support.permission;
 
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.server.permissions.Permission;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
 
 public final class CommandPermissions {
 
     public static final Permission MANAGE_REGIONS = Permission.Atom.create("privit.manage");
     public static final Permission VIEW_REGIONS = Permission.Atom.create("privit.view");
+    public static final PermissionProviderCheck<CommandSourceStack> MANAGE_REQUIREMENT = Commands.hasPermission(new PermissionCheck.Require(MANAGE_REGIONS));
 
     private CommandPermissions() {}
 

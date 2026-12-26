@@ -5,7 +5,6 @@ import dev.slarrties.privit.common.region.Color;
 import dev.slarrties.privit.common.notification.NotificationType;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
@@ -99,7 +98,7 @@ public final class NotificationHudOverlay implements HudElement {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         if (displayTicks <= 0 || currentMessage == null) return;
 
         int screenWidth = graphics.guiWidth();

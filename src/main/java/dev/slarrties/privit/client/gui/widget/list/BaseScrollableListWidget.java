@@ -3,12 +3,11 @@ package dev.slarrties.privit.client.gui.widget.list;
 import dev.slarrties.privit.PrivitMod;
 import dev.slarrties.privit.client.util.FormattedTooltipText;
 
-import net.minecraft.util.Mth;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -82,7 +81,10 @@ public abstract class BaseScrollableListWidget<T> extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+
         graphics.enableScissor(getX(), getY(), getX() + width, getY() + height);
 
         int contentX = getX() + getContentLeftOffset();
@@ -99,8 +101,7 @@ public abstract class BaseScrollableListWidget<T> extends AbstractWidget {
                         mouseY >= entryY && mouseY < entryY + itemHeight;
                 boolean isSelected = (selected != null && selected == entry);
 
-                entry.extractWidgetRenderState(graphics, i, entryY, contentX, contentWidth, itemHeight,
-                        mouseX, mouseY, isHovered, isSelected, delta);
+                entry.extractWidgetRenderState(graphics, i, entryY, contentX, contentWidth, itemHeight, isHovered, isSelected);
                 if (isHovered) hovered = entry;
             }
         }
@@ -114,12 +115,12 @@ public abstract class BaseScrollableListWidget<T> extends AbstractWidget {
 
         int scrollbarX = getScrollbarX();
         int maxScroll = getMaxScroll();
-        int thumbHeight = Mth.clamp((this.height * this.height) / getTotalHeight(), 32, this.height - 8);
+        int thumbHeight = Math.clamp((this.height * this.height) / getTotalHeight(), 32, this.height - 8);
         int thumbY = (int)(scrollAmount * (this.height - thumbHeight) / maxScroll) + this.getY();
-        thumbY = Mth.clamp(thumbY, this.getY(), this.getY() + this.height - thumbHeight);
+        thumbY = Math.clamp(thumbY, this.getY(), this.getY() + this.height - thumbHeight);
 
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SCROLLER_TEXTURE,
                 scrollbarX, thumbY,
                 5, 5,
@@ -214,7 +215,7 @@ public abstract class BaseScrollableListWidget<T> extends AbstractWidget {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
         if (this.isMouseOver(mouseX, mouseY)) {
-            scrollAmount = Mth.clamp(scrollAmount - vertical * itemHeight / 2, 0, getMaxScroll());
+            scrollAmount = Math.clamp(scrollAmount - vertical * itemHeight / 2, 0, getMaxScroll());
             return true;
         }
         return false;
@@ -229,7 +230,7 @@ public abstract class BaseScrollableListWidget<T> extends AbstractWidget {
 
     private void updateScrollFromMouse(double mouseY) {
         double relative = (mouseY - this.getY()) / (double) this.height;
-        scrollAmount = Mth.clamp(relative * getTotalHeight(), 0, getMaxScroll());
+        scrollAmount = Math.clamp(relative * getTotalHeight(), 0, getMaxScroll());
     }
 
     // -------------------------------------------------------------------------
@@ -245,8 +246,8 @@ public abstract class BaseScrollableListWidget<T> extends AbstractWidget {
             this.onClick = onClick;
         }
 
-        public abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight,
-                                                      int mouseX, int mouseY, boolean hovered, boolean selected, float a);
+        public abstract void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x,
+                                                      int entryWidth, int entryHeight, boolean hovered, boolean selected);
 
         @Override
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

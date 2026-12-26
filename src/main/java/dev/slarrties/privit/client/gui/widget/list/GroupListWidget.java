@@ -3,12 +3,14 @@ package dev.slarrties.privit.client.gui.widget.list;
 import dev.slarrties.privit.client.util.FormattedTooltipText;
 import dev.slarrties.privit.common.region.RegionPlayerGroup;
 
-import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 
@@ -86,11 +88,15 @@ public class GroupListWidget extends BaseScrollableListWidget<RegionPlayerGroup>
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         clearPendingTooltip();
-        super.extractWidgetRenderState(graphics, mouseX, mouseY, delta);
+        super.extractWidgetRenderState(graphics);
+
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
 
         if (!isMouseOver(mouseX, mouseY)) return;
+
         for (Entry<RegionPlayerGroup> entry : entries) {
             if (!(entry instanceof GroupEntry ge)) continue;
             if (!ge.isMouseOver(mouseX, mouseY) || ge.data == null) continue;
@@ -122,8 +128,8 @@ public class GroupListWidget extends BaseScrollableListWidget<RegionPlayerGroup>
         }
 
         @Override
-        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x, int entryWidth, int entryHeight,
-                                             int mouseX, int mouseY, boolean hovered, boolean selected, float a) {
+        public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int index, int y, int x,
+                                             int entryWidth, int entryHeight, boolean hovered, boolean selected) {
             this.currentX = x;
             this.currentY = y;
             this.currentWidth = entryWidth;
@@ -186,8 +192,8 @@ public class GroupListWidget extends BaseScrollableListWidget<RegionPlayerGroup>
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             if (onClick != null) {
                 Minecraft client = Minecraft.getInstance();
-                SoundEvent soundEvent = isAddButton
-                        ? SoundEvents.VILLAGER_WORK_CARTOGRAPHER
+                Holder<SoundEvent> soundEvent = isAddButton
+                        ? BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.VILLAGER_WORK_CARTOGRAPHER)
                         : SoundEvents.BOOK_PAGE_TURN;
 
                 client.getSoundManager().play(

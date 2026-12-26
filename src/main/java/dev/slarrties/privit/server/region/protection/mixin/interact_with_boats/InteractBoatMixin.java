@@ -82,7 +82,7 @@ public abstract class InteractBoatMixin {
     }
 
     @Inject(method = "checkFallDamage", at = @At("HEAD"))
-    private void checkBoatFall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition, CallbackInfo ci) {
+    private void checkBoatFall(boolean onGround, BlockState onState, BlockPos pos, CallbackInfo ci) {
         AbstractBoat boat = (AbstractBoat) (Object) this;
         if (boat.level().isClientSide()) return;
         checkAndRemoveIfNotAllowed();

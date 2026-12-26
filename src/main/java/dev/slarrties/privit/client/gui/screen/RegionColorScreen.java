@@ -9,10 +9,10 @@ import dev.slarrties.privit.common.network.payload.c2s.RegionGuiUpdateC2SPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import java.util.Optional;
 
@@ -120,11 +120,11 @@ public class RegionColorScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int bgX = (this.width - BG_WIDTH) / 2;
         int bgY = (this.height - BG_HEIGHT) / 2;
 
-        this.extractBackground(graphics, mouseX, mouseY, delta);
+        this.extractBackground(graphics);
         graphics.centeredText(
                 this.font,
                 Component.translatable("privit.gui.color.text.title"),
@@ -132,17 +132,17 @@ public class RegionColorScreen extends Screen {
                 bgY + 15,
                 0xFFFFFFFF
         );
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor graphics) {
         int x = (this.width - BG_WIDTH) / 2;
         int y = (this.height - BG_HEIGHT) / 2;
 
         graphics.fillGradient(0, 0, this.width, this.height, 0xC0101010, 0xD0101010);
         graphics.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BACKGROUND,
                 x, y, 0, 0,
                 BG_WIDTH, BG_HEIGHT,

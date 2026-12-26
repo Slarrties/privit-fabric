@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.PlaceOnWaterBlockItem;
+import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.item.context.UseOnContext;
 
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +25,7 @@ public abstract class PlaceableOnWaterMixin {
 
     @Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
     private void preventPlaceOnWater(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
-        if (!((Object) this instanceof PlaceOnWaterBlockItem)) return;
+        if (!((Object) this instanceof PlaceOnFluidBlockItem)) return;
         if (context.getLevel().isClientSide()) return;
         if (!(context.getPlayer() instanceof ServerPlayer serverPlayer)) return;
 

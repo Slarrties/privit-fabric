@@ -10,11 +10,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
-import net.minecraft.client.renderer.RenderPipelines;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -58,7 +58,7 @@ public class GuiButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         boolean hasText = !this.getMessage().getString().isBlank();
 
@@ -73,7 +73,7 @@ public class GuiButton extends Button {
                     textureId = backgroundSprites.enabled();
                 }
                 graphics.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         textureId,
                         this.getX(), this.getY(),
                         0, 0,
@@ -83,7 +83,7 @@ public class GuiButton extends Button {
             } else {
                 textureId = VANILLA_SPRITES.get(this.active, this.isFocused());
                 graphics.blitSprite(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         textureId,
                         this.getX(), this.getY(),
                         this.getWidth(), this.getHeight()
